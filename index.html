@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remuneração Variável - Embalagem | Grupo LLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<script>
+  (function(){var t=null;try{t=localStorage.getItem('rv-tema')}catch(e){}
+  if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'}
+  document.documentElement.setAttribute('data-tema',t);})();
+</script>
+<style>
+:root{
+  --navy:#0F1F46; --azul:#007CC4; --amarelo:#F6BF13; --verde:#0F8C3B; --vermelho:#C0392B;
+  --azul-claro:#C8DCF0; --zebra:#F2F6FB; --borda:#D0D0D0; --branco:#FFFFFF;
+  --fundo:var(--zebra); --topo:var(--branco); --painel:var(--branco); --texto:var(--navy);
+  --texto-suave:rgba(15,31,70,.68); --linha:var(--borda); --linha-par:var(--zebra);
+  --hover:var(--azul-claro); --campo:var(--branco); --grade:rgba(15,31,70,.10);
+  --seg-fundo:var(--branco); --vazio:rgba(15,31,70,.04);
+}
+[data-tema="escuro"]{
+  --fundo:var(--navy); --topo:var(--navy); --painel:rgba(255,255,255,.06); --texto:var(--branco);
+  --texto-suave:rgba(255,255,255,.70); --linha:rgba(208,208,208,.22); --linha-par:rgba(255,255,255,.035);
+  --hover:rgba(200,220,240,.16); --campo:rgba(255,255,255,.08); --grade:rgba(255,255,255,.12);
+  --seg-fundo:rgba(255,255,255,.06); --vazio:rgba(255,255,255,.03);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:15px;color:var(--texto);background:var(--fundo);transition:background-color .2s,color .2s}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+a{color:var(--azul)}
+/* topo */
+.topo{background:var(--topo);border-bottom:3px solid var(--amarelo)}
+.topo-in{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo-slot{height:44px;display:flex;align-items:center}
+.logo-slot img{height:44px;width:auto;display:block}
+[data-tema="escuro"] .logo-slot img{filter:brightness(0) invert(1)}
+.logo-vazio{height:44px;width:96px;border:1.5px dashed var(--borda);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--texto-suave)}
+.div-v{width:1px;height:36px;background:var(--linha)}
+.sistema b{display:block;font-size:17px}
+.sistema span{font-size:13px;color:var(--texto-suave)}
+.topo-dir{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.base{font-size:13px;color:var(--texto-suave);display:flex;align-items:center;gap:6px}
+.ponto{width:9px;height:9px;border-radius:50%;background:var(--verde);display:inline-block}
+.ponto.erro{background:var(--vermelho)}
+.seg{display:inline-flex;border:1px solid var(--linha);border-radius:6px;overflow:hidden;background:var(--seg-fundo)}
+.seg button{height:34px;border:0;background:transparent;color:var(--texto);font:inherit;font-weight:700;font-size:14px;padding:0 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--linha)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--branco)}
+[data-tema="escuro"] .seg button[aria-pressed="true"]{background:var(--branco);color:var(--navy)}
+/* abas */
+.abas{background:var(--navy);border-bottom:1px solid var(--linha)}
+.abas-in{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+.aba{background:none;border:0;color:var(--branco);opacity:.72;font:inherit;font-weight:700;padding:13px 14px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.aba[aria-selected="true"]{opacity:1;border-bottom-color:var(--amarelo)}
+.pilula{background:var(--vermelho);color:var(--branco);border-radius:999px;font-size:12px;padding:1px 8px;min-width:22px;text-align:center}
+/* página */
+main{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.cab h1{font-size:26px;margin:0 0 4px}
+.cab p{margin:0;color:var(--texto-suave)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:38px;border-radius:6px;font:inherit;font-weight:700;padding:0 16px;cursor:pointer;border:1px solid transparent}
+.btn-sec{background:transparent;border-color:var(--linha);color:var(--texto)}
+.btn-dest{background:var(--amarelo);color:var(--navy)}
+.btn-sm{height:30px;font-size:13px;padding:0 10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.painel{background:var(--painel);border:1px solid var(--linha);border-radius:10px;padding:16px;margin-bottom:16px}
+.painel h2{font-size:17px;margin:0 0 4px}
+.painel .sub{font-size:13px;color:var(--texto-suave);margin:0 0 12px}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.campo label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.campo select,.campo input{width:100%;height:38px;border:1px solid var(--linha);border-radius:6px;background:var(--campo);color:var(--texto);font:inherit;padding:0 10px}
+.campo select option{color:#0F1F46;background:#FFFFFF}
+.campo input:focus,.campo select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 2px rgba(0,124,196,.25)}
+[data-tema="escuro"] .campo input{color-scheme:dark}
+.campo.erro input{border-color:var(--vermelho)}
+.campo .msg{font-size:12px;color:var(--vermelho);margin-top:3px;display:none}
+.campo.erro .msg{display:block}
+/* indicadores */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);background:var(--painel);border:1px solid var(--linha);border-radius:10px;margin-bottom:16px}
+.kpi{padding:14px 16px;border-left:1px solid var(--linha)}
+.kpi:first-child{border-left:0}
+.kpi .r{font-size:13px;font-weight:700;color:var(--texto-suave)}
+.kpi .v{font-size:24px;font-weight:700;margin:4px 0 2px}
+.kpi .d{font-size:13px;color:var(--texto-suave)}
+.pos{color:var(--verde)!important;font-weight:700}
+.neg{color:var(--vermelho)!important;font-weight:700}
+[data-tema="escuro"] .pos{color:#FFFFFF!important}
+[data-tema="escuro"] .pos::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--verde);margin-right:5px}
+[data-tema="escuro"] .neg{color:#FFFFFF!important}
+[data-tema="escuro"] .neg::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--vermelho);margin-right:5px}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi:nth-child(4){border-left:0}.kpi:nth-child(n+4){border-top:1px solid var(--linha)}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi{border-left:0!important;border-top:1px solid var(--linha)}.kpi:nth-child(-n+2){border-top:0}.kpi:nth-child(even){border-left:1px solid var(--linha)!important}}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.grid2 .painel{margin-bottom:0}
+.grid2{margin-bottom:16px}
+/* gráficos */
+.graf svg{width:100%;height:auto;display:block}
+.graf text{fill:var(--texto-suave);font-size:11px;font-family:inherit}
+.rank{display:flex;flex-direction:column;gap:7px}
+.rank-l{display:grid;grid-template-columns:minmax(110px,38%) 1fr 64px;gap:8px;align-items:center;font-size:14px}
+.rank-l .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-l .b{height:14px;background:var(--azul);border-radius:3px}
+.rank-l .q{text-align:right;font-weight:700}
+.legenda{display:flex;gap:14px;font-size:13px;color:var(--texto-suave);margin-top:6px;flex-wrap:wrap}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* tabelas */
+.tab-wrap{overflow-x:auto;border:1px solid var(--linha);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:var(--branco);font-weight:700;text-align:center;padding:9px 10px;white-space:nowrap;border-right:1px solid rgba(255,255,255,.15)}
+td{padding:8px 10px;border-top:1px solid var(--linha);text-align:center;white-space:nowrap}
+td.t{text-align:left}
+tbody tr:nth-child(even) td{background:var(--linha-par)}
+tbody tr:hover td{background:var(--hover)}
+tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:700}
+.rodape-tab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--texto-suave);flex-wrap:wrap}
+.pag{display:flex;gap:4px;flex-wrap:wrap}
+.pag button{min-width:32px;height:30px;border:1px solid var(--linha);background:transparent;color:var(--texto);border-radius:6px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pag button[aria-current="page"]{background:var(--navy);color:var(--branco);border-color:var(--navy)}
+[data-tema="escuro"] .pag button[aria-current="page"]{background:var(--branco);color:var(--navy)}
+.pag button:disabled{opacity:.4;cursor:default}
+.etq{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--branco)}
+.etq.ok{background:var(--verde)}.etq.err{background:var(--vermelho)}.etq.at{background:var(--amarelo);color:var(--navy)}.etq.inf{background:var(--azul)}
+.calor{display:inline-block;min-width:44px;padding:2px 6px;border-radius:4px}
+/* avisos */
+.aviso{border-left:4px solid var(--azul);background:var(--painel);border-top:1px solid var(--linha);border-right:1px solid var(--linha);border-bottom:1px solid var(--linha);border-radius:6px;padding:10px 14px;margin-bottom:10px}
+.aviso b{display:block;margin-bottom:2px}
+.aviso.ok{border-left-color:var(--verde)}.aviso.at{border-left-color:var(--amarelo)}.aviso.err{border-left-color:var(--vermelho)}
+.vazio{border:1.5px dashed var(--borda);border-radius:10px;padding:26px;text-align:center;color:var(--texto-suave);background:var(--vazio)}
+.vazio .btn{margin-top:10px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--navy);color:var(--branco);border-left:4px solid var(--verde);border-radius:6px;padding:12px 16px;font-weight:700;box-shadow:0 4px 16px rgba(15,31,70,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+[data-tema="escuro"] .toast{border:1px solid var(--linha);border-left:4px solid var(--verde)}
+.toast.on{opacity:1;transform:none}
+.secao{display:none}.secao.on{display:block}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.mini div{border:1px solid var(--linha);border-radius:6px;padding:10px 12px}
+.mini span{display:block;font-size:13px;font-weight:700;color:var(--texto-suave)}
+.mini b{font-size:20px}
+.linha-filtro{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.carregando{padding:40px;text-align:center;color:var(--texto-suave)}
+.nota{font-size:13px;color:var(--texto-suave);margin-top:8px}
+@media (max-width:700px){.topo-in{padding:8px 14px}.topo-dir{margin-left:0;width:100%;justify-content:space-between}.div-v{display:none}main{padding:16px 14px 50px}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <div class="logo-slot" id="logoSlot"><div class="logo-vazio">Logo</div></div>
+    <div class="div-v"></div>
+    <div class="sistema"><b>Remuneração Variável - Embalagem</b><span>Produtividade por bipagem de caixas</span></div>
+    <div class="topo-dir">
+      <div class="base" id="base" aria-live="polite"><span class="ponto" id="ponto"></span><span id="baseTxt">Carregando a base...</span></div>
+      <div class="seg" role="group" aria-label="Tema">
+        <button type="button" data-tema-btn="claro">Claro</button>
+        <button type="button" data-tema-btn="escuro">Escuro</button>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="abas" aria-label="Seções">
+  <div class="abas-in" role="tablist">
+    <button class="aba" role="tab" data-aba="geral" aria-selected="true">Painel geral</button>
+    <button class="aba" role="tab" data-aba="colab" aria-selected="false">Colaboradores por dia</button>
+    <button class="aba" role="tab" data-aba="cruz" aria-selected="false">Sessões x Bipagens <span class="pilula" id="pilula" hidden>0</span></button>
+  </div>
+</nav>
+<main>
+  <div class="cab">
+    <div>
+      <h1 id="titulo">Painel da embalagem</h1>
+      <p id="frase">Caixas bipadas por dia e por colaborador, lidas ao vivo da planilha de bipagens.</p>
+    </div>
+    <div class="acoes">
+      <button class="btn btn-sec" id="btnLimpar" type="button">Limpar filtros</button>
+      <button class="btn btn-dest" id="btnExportar" type="button" disabled>Exportar relatório (CSV)</button>
+    </div>
+  </div>
+
+  <section class="painel" aria-label="Filtros">
+    <div class="filtros">
+      <div class="campo"><label for="fMes">Mês</label><select id="fMes"></select></div>
+      <div class="campo" id="cDe"><label for="fDe">De</label><input type="date" id="fDe"><div class="msg">Informe uma data inicial menor que a final.</div></div>
+      <div class="campo"><label for="fAte">Até</label><input type="date" id="fAte"></div>
+      <div class="campo"><label for="fColab">Colaborador</label><select id="fColab"></select></div>
+    </div>
+  </section>
+
+  <div id="conteudo"><div class="painel carregando">Carregando sessões e bipagens da planilha...</div></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var SHEET_ID='1udGotT6BikEPUYsETFlJuUspCKgW-SzCdfA_12Soc3k';
+var RECARGA_MIN=5;
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* ---------- tema ---------- */
+function aplicarTema(t){document.documentElement.setAttribute('data-tema',t);
+  $$('[data-tema-btn]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-tema-btn')===t?'true':'false')});}
+aplicarTema(document.documentElement.getAttribute('data-tema'));
+$$('[data-tema-btn]').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-tema-btn');try{localStorage.setItem('rv-tema',t)}catch(e){}aplicarTema(t);if(estado.dados)render();});});
+
+/* ---------- logo (mesma logo do painel do check list, mesmo site) ---------- */
+function mostrarLogo(src){$('#logoSlot').innerHTML='<img alt="Grupo LLE" src="'+src+'">';}
+(function(){
+  var c=null;try{c=localStorage.getItem('rv-logo')}catch(e){}
+  if(c){mostrarLogo(c);return;}
+  if(!/github\.io$/.test(location.hostname))return;
+  fetch('/Painel-Check-List-Equipamentos/').then(function(r){return r.text()}).then(function(h){
+    var d=new DOMParser().parseFromString(h,'text/html');var i=d.querySelector('img.logo')||d.querySelector('img');
+    if(i&&/^data:image/.test(i.getAttribute('src'))){var s=i.getAttribute('src');mostrarLogo(s);try{localStorage.setItem('rv-logo',s)}catch(e){}}
+  }).catch(function(){});
+})();
+
+/* ---------- formatos ---------- */
+var nf=new Intl.NumberFormat('pt-BR');
+var nf1=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+var nf2=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function fInt(n){return !n?'-':nf.format(Math.round(n))}
+function fDec(n){return !n||!isFinite(n)?'-':nf1.format(n)}
+function fPct(n){return !n||!isFinite(n)?'-':nf2.format(n)+'%'}
+function fDur(min){if(!min)return '-';var h=Math.floor(min/60),m=Math.round(min%60);if(m===60){h++;m=0}return h+'h'+(m<10?'0':'')+m;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return (n<10?'0':'')+n}
+function isoParaBr(i){return i.slice(8,10)+'/'+i.slice(5,7)+'/'+i.slice(0,4)}
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function nomeMes(ym){return MESES[+ym.slice(5,7)-1]+'/'+ym.slice(0,4)}
+function addDias(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function difDias(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on')},2500)}
+
+/* ---------- leitura da planilha (Google Visualization, JSONP) ---------- */
+var seq=0;
+function gviz(aba){return new Promise(function(res,rej){
+  var cb='__rv'+(++seq)+'_'+Date.now(),s=document.createElement('script'),fim=false;
+  var to=setTimeout(function(){if(!fim){fim=true;limpar();rej(new Error('tempo esgotado'))}},45000);
+  function limpar(){try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();clearTimeout(to)}
+  window[cb]=function(d){if(fim)return;fim=true;limpar();if(d&&d.status==='error')rej(new Error('planilha'));else res(d)};
+  s.onerror=function(){if(!fim){fim=true;limpar();rej(new Error('rede'))}};
+  s.src='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&headers=1&sheet='+encodeURIComponent(aba)+'&t='+Date.now();
+  document.head.appendChild(s);});}
+function celula(c){
+  if(!c)return '';
+  var v=c.v,f=c.f;
+  if(typeof v==='string'&&/^Date\(/.test(v)){var p=v.match(/\d+/g).map(Number);
+    return pad(p[2])+'/'+pad(p[1]+1)+'/'+p[0]+(p.length>3?' '+pad(p[3])+':'+pad(p[4]||0)+':'+pad(p[5]||0):'');}
+  if(Array.isArray(v))return pad(v[0])+':'+pad(v[1])+':'+pad(v[2]||0);
+  if(f!=null&&f!=='')return String(f);
+  return v==null?'':String(v);
+}
+function tabela(d){
+  var cols=d.table.cols.map(function(c,i){return (c.label||'').trim()||('c'+i)});
+  return d.table.rows.map(function(r){var o={};cols.forEach(function(k,i){o[k]=celula(r.c[i])});return o});
+}
+
+/* ---------- tratamento ---------- */
+function dataIso(txt){var m=String(txt).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return null;return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);}
+function limparNome(n){return String(n||'').replace(/\s+/g,' ').trim().toUpperCase()}
+function minutos(h){var m=String(h).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);return m?(+m[1])*60+(+m[2])+(+(m[3]||0))/60:null}
+function codigo(c){var s=String(c).trim();var t=s.replace(/^0+/,'');return t||s}
+
+function montar(S,B){
+  /* unificação de nomes: nome curto que é início de um nome mais completo */
+  var nomes={};S.forEach(function(r){var n=limparNome(r.Colaborador);if(n)nomes[n]=1});
+  var lista=Object.keys(nomes),canon={},unif=[];
+  lista.forEach(function(n){var alvo=n;lista.forEach(function(o){if(o.indexOf(n+' ')===0&&o.length>alvo.length)alvo=o});canon[n]=alvo;if(alvo!==n)unif.push([n,alvo]);});
+  var sess={},ordem=[];
+  S.forEach(function(r){var id=String(r.ID_Sessao||'').trim();if(!id)return;var iso=dataIso(r.Data)||dataIso(r.Data_Limpa);if(!iso)return;
+    var n=limparNome(r.Colaborador);
+    sess[id]={id:id,iso:iso,colab:canon[n]||n||'(sem nome)',total:Number(String(r.Total_Caixas).replace(/\./g,'').replace(',','.'))||0,bips:[],codes:{},rep:0};ordem.push(id);});
+  var orfas=[];
+  B.forEach(function(r){var bruto=String(r.ID_Sessao||'').trim();var id=bruto.split(':')[0].trim();var s=sess[id];
+    var cod=codigo(r.Codigo_Caixa);var min=minutos(r.Hora);
+    if(!s){orfas.push({id:r.ID_Bipagem,sessao:bruto,hora:r.Hora,caixa:r.Codigo_Caixa});return;}
+    if(s.codes[cod])s.rep++;s.codes[cod]=(s.codes[cod]||0)+1;s.bips.push({min:min,cod:cod,hora:r.Hora});});
+  var lst=ordem.map(function(id){var s=sess[id];var ms=s.bips.map(function(b){return b.min}).filter(function(x){return x!=null}).sort(function(a,b){return a-b});
+    if(ms.length>1&&ms[ms.length-1]-ms[0]>720){ms=ms.map(function(x){return x<720?x+1440:x}).sort(function(a,b){return a-b})}
+    s.n=s.bips.length;s.ini=ms.length?ms[0]:null;s.fim=ms.length?ms[ms.length-1]:null;s.dur=ms.length>1?ms[ms.length-1]-ms[0]:0;
+    s.dif=s.n-s.total;
+    s.sit=s.dif!==0?'div':(s.n===0?'zero':(s.rep>0?'rep':'ok'));
+    return s;});
+  return {sessoes:lst,orfas:orfas,unif:unif,lidoEm:new Date()};
+}
+function fHora(min){if(min==null)return '-';min=Math.round(min)%1440;return pad(Math.floor(min/60))+':'+pad(min%60)}
+
+/* ---------- estado e filtros ---------- */
+var estado={dados:null,aba:'geral',pag:{},segCruz:'todas'};
+function periodo(){
+  var de=$('#fDe').value,ate=$('#fAte').value;
+  return {de:de||null,ate:ate||null,colab:$('#fColab').value||''};
+}
+function filtrar(lst,p,ignorarColab){return lst.filter(function(s){return (!p.de||s.iso>=p.de)&&(!p.ate||s.iso<=p.ate)&&(ignorarColab||!p.colab||s.colab===p.colab)});}
+function preencherFiltros(){
+  var d=estado.dados,meses={},colabs={};
+  d.sessoes.forEach(function(s){meses[s.iso.slice(0,7)]=1;colabs[s.colab]=1});
+  var ms=Object.keys(meses).sort().reverse();
+  var fm=$('#fMes'),atual=fm.value;
+  fm.innerHTML='<option value="">Todo o período</option>'+ms.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>'}).join('')+'<option value="pers">Período personalizado</option>';
+  if(estado.primeira){estado.primeira=false;fm.value=ms[0]||'';aplicarMes();}else fm.value=atual;
+  var fc=$('#fColab'),ac=fc.value;
+  fc.innerHTML='<option value="">Todos os colaboradores</option>'+Object.keys(colabs).sort().map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+  fc.value=ac;
+}
+function aplicarMes(){var m=$('#fMes').value;if(!m||m==='pers'){if(!m){$('#fDe').value='';$('#fAte').value='';}return;}
+  var y=+m.slice(0,4),mo=+m.slice(5,7);var ult=new Date(y,mo,0).getDate();$('#fDe').value=m+'-01';$('#fAte').value=m+'-'+pad(ult);}
+$('#fMes').addEventListener('change',function(){aplicarMes();estado.pag={};render()});
+['#fDe','#fAte'].forEach(function(s){$(s).addEventListener('change',function(){$('#fMes').value='pers';estado.pag={};render()})});
+$('#fColab').addEventListener('change',function(){estado.pag={};render()});
+$('#btnLimpar').addEventListener('click',function(){$('#fMes').value='';$('#fDe').value='';$('#fAte').value='';$('#fColab').value='';estado.pag={};estado.segCruz='todas';render();toast('Filtros limpos.')});
+$$('.aba').forEach(function(a){a.addEventListener('click',function(){estado.aba=a.getAttribute('data-aba');$$('.aba').forEach(function(x){x.setAttribute('aria-selected',x===a?'true':'false')});render()})});
+
+/* ---------- cálculos ---------- */
+function resumo(lst){
+  var dias={},colabs={},cx=0,dur=0,cxDur=0,diasColab={};
+  lst.forEach(function(s){cx+=s.n;if(s.n>0){dias[s.iso]=1;colabs[s.colab]=1;diasColab[s.iso+'|'+s.colab]=1}if(s.dur>0){dur+=s.dur;cxDur+=s.n}});
+  var nd=Object.keys(dias).length,ndc=Object.keys(diasColab).length;
+  return {cx:cx,dias:nd,colabs:Object.keys(colabs).length,mediaColabDia:ndc?cx/ndc:0,cxHora:dur?cxDur/(dur/60):0,sessoes:lst.length,mediaDia:nd?cx/nd:0};
+}
+function porColab(lst){
+  var m={};lst.forEach(function(s){var c=m[s.colab]||(m[s.colab]={colab:s.colab,dias:{},sess:0,cx:0,dur:0,cxDur:0});c.sess++;c.cx+=s.n;if(s.n>0)c.dias[s.iso]=(c.dias[s.iso]||0)+s.n;if(s.dur>0){c.dur+=s.dur;c.cxDur+=s.n}});
+  return Object.keys(m).map(function(k){var c=m[k],ds=Object.keys(c.dias);var melhor=null;ds.forEach(function(d){if(!melhor||c.dias[d]>c.dias[melhor])melhor=d});
+    return {colab:c.colab,dias:ds.length,sess:c.sess,cx:c.cx,media:ds.length?c.cx/ds.length:0,cxHora:c.dur?c.cxDur/(c.dur/60):0,melhor:melhor,melhorQ:melhor?c.dias[melhor]:0,dur:c.dur}}).sort(function(a,b){return b.cx-a.cx});
+}
+function porDia(lst){var m={};lst.forEach(function(s){var d=m[s.iso]||(m[s.iso]={iso:s.iso,cx:0,c:{}});d.cx+=s.n;if(s.n>0)d.c[s.colab]=(d.c[s.colab]||0)+s.n});
+  return Object.keys(m).sort().map(function(k){return m[k]});}
+function repetidasDia(lst){
+  var m={};lst.forEach(function(s){s.bips.forEach(function(b){var k=s.iso+'|'+b.cod;var r=m[k]||(m[k]={iso:s.iso,cod:b.cod,vezes:0,colabs:{},sess:{}});r.vezes++;r.colabs[s.colab]=1;r.sess[s.id]=1})});
+  return Object.keys(m).map(function(k){return m[k]}).filter(function(r){return r.vezes>1}).sort(function(a,b){return a.iso<b.iso?1:a.iso>b.iso?-1:b.vezes-a.vezes});
+}
+
+/* ---------- componentes ---------- */
+function variacao(atual,ant,rotuloAnt){
+  if(ant==null)return '<div class="d">sem período anterior para comparar</div>';
+  if(!ant)return '<div class="d">sem dados em '+rotuloAnt+'</div>';
+  var p=(atual-ant)/ant*100,dir=Math.abs(p)<2?'estável':(p>0?'subindo':'caindo');
+  var cls=Math.abs(p)<2?'':(p>0?'pos':'neg');
+  return '<div class="d"><span class="'+cls+'">'+(p>0?'+':'')+nf1.format(p)+'% ('+dir+')</span> vs '+rotuloAnt+'</div>';
+}
+function paginar(chave,linhas,porPag){
+  var total=linhas.length,pags=Math.max(1,Math.ceil(total/porPag)),p=Math.min(estado.pag[chave]||1,pags);estado.pag[chave]=p;
+  return {itens:linhas.slice((p-1)*porPag,p*porPag),rodape:function(){
+    var ini=total?(p-1)*porPag+1:0,fim=Math.min(p*porPag,total);
+    var bt=[];var de=Math.max(1,p-2),ate=Math.min(pags,de+4);de=Math.max(1,ate-4);
+    bt.push('<button data-pag="'+chave+'" data-p="'+(p-1)+'" '+(p<=1?'disabled':'')+' aria-label="Página anterior">&lsaquo;</button>');
+    for(var i=de;i<=ate;i++)bt.push('<button data-pag="'+chave+'" data-p="'+i+'" '+(i===p?'aria-current="page"':'')+'>'+i+'</button>');
+    bt.push('<button data-pag="'+chave+'" data-p="'+(p+1)+'" '+(p>=pags?'disabled':'')+' aria-label="Próxima página">&rsaquo;</button>');
+    return '<div class="rodape-tab"><span>Mostrando '+(total?ini+' a '+fim+' de ':'0 de ')+nf.format(total)+'</span><div class="pag">'+bt.join('')+'</div></div>';}};
+}
+function vazio(msg){return '<div class="vazio">'+esc(msg)+'<br><button class="btn btn-sec" type="button" data-acao="limpar">Limpar filtros</button></div>'}
+
+function graficoDias(dias){
+  if(!dias.length)return vazio('Nenhuma bipagem no período escolhido. Mude o período ou limpe os filtros.');
+  var W=760,H=260,ml=46,mr=10,mt=12,mb=42,w=W-ml-mr,h=H-mt-mb;
+  var max=Math.max.apply(null,dias.map(function(d){return d.cx}))||1;
+  var passo=Math.pow(10,Math.floor(Math.log10(max)));var nice=[1,2,2.5,5,10].map(function(x){return x*passo}).find(function(x){return max/x<=5})||passo*10;
+  var topo=Math.ceil(max/nice)*nice;
+  var g='';
+  for(var v=0;v<=topo;v+=nice){var y=mt+h-(v/topo)*h;g+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grade)"/><text x="'+(ml-6)+'" y="'+(y+4)+'" text-anchor="end">'+nf.format(v)+'</text>';}
+  var bw=w/dias.length,cada=Math.ceil(dias.length/16);
+  var media=dias.reduce(function(a,d){return a+d.cx},0)/dias.length;
+  dias.forEach(function(d,i){var bh=(d.cx/topo)*h,x=ml+i*bw+bw*.15;var nc=Object.keys(d.c).length;
+    g+='<rect x="'+x+'" y="'+(mt+h-bh)+'" width="'+Math.max(1,bw*.7)+'" height="'+bh+'" fill="var(--azul)" rx="2"><title>'+isoParaBr(d.iso)+': '+nf.format(d.cx)+' caixas, '+nc+' colaborador(es)</title></rect>';
+    if(i%cada===0)g+='<text x="'+(ml+i*bw+bw/2)+'" y="'+(H-mb+16)+'" text-anchor="middle">'+d.iso.slice(8,10)+'/'+d.iso.slice(5,7)+'</text>';});
+  var ym=mt+h-(media/topo)*h;
+  g+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+ym+'" y2="'+ym+'" stroke="var(--amarelo)" stroke-width="2" stroke-dasharray="6 4"/>';
+  g+='<line x1="'+ml+'" x2="'+ml+'" y1="'+mt+'" y2="'+(mt+h)+'" stroke="var(--borda)"/><line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+(mt+h)+'" y2="'+(mt+h)+'" stroke="var(--borda)"/>';
+  return '<div class="graf"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Caixas bipadas por dia">'+g+'</svg></div><div class="legenda"><span><i style="background:var(--azul)"></i>Caixas bipadas no dia</span><span><i style="background:var(--amarelo)"></i>Média por dia: '+fDec(media)+'</span></div>';
+}
+function ranking(cs){
+  if(!cs.length)return vazio('Nenhum colaborador com bipagem no período.');
+  var max=cs[0].cx||1;
+  return '<div class="rank">'+cs.map(function(c){return '<div class="rank-l"><span class="n" title="'+esc(c.colab)+'">'+esc(c.colab)+'</span><div><div class="b" style="width:'+Math.max(1,c.cx/max*100)+'%"></div></div><span class="q">'+fInt(c.cx)+'</span></div>'}).join('')+'</div>';
+}
+
+/* ---------- telas ---------- */
+function telaGeral(lst,lstAnt,rotAnt){
+  var r=resumo(lst),ra=lstAnt?resumo(lstAnt):null;
+  var cs=porColab(lst),dias=porDia(lst);
+  var k=[
+    ['Caixas bipadas',fInt(r.cx),variacao(r.cx,ra&&ra.cx,rotAnt)],
+    ['Dias com operação',fInt(r.dias),variacao(r.dias,ra&&ra.dias,rotAnt)],
+    ['Colaboradores',fInt(r.colabs),'<div class="d">com bipagem no período</div>'],
+    ['Média por colaborador/dia',fDec(r.mediaColabDia),variacao(r.mediaColabDia,ra&&ra.mediaColabDia,rotAnt)],
+    ['Caixas por hora',fDec(r.cxHora),variacao(r.cxHora,ra&&ra.cxHora,rotAnt)],
+    ['Sessões',fInt(r.sessoes),'<div class="d">logins no coletor</div>']
+  ];
+  var h='<div class="kpis">'+k.map(function(x){return '<div class="kpi"><div class="r">'+x[0]+'</div><div class="v">'+x[1]+'</div>'+x[2]+'</div>'}).join('')+'</div>';
+  h+='<div class="grid2"><section class="painel"><h2>Caixas por dia</h2><p class="sub">Total bipado em cada dia do período.</p>'+graficoDias(dias)+'</section>';
+  h+='<section class="painel"><h2>Ranking de colaboradores</h2><p class="sub">Caixas bipadas no período.</p>'+ranking(cs)+'</section></div>';
+  var tot={dias:r.dias,sess:0,cx:0,dur:0,cxDur:0};cs.forEach(function(c){tot.sess+=c.sess;tot.cx+=c.cx});
+  h+='<section class="painel"><h2>Produtividade por colaborador</h2><p class="sub">Média por dia = caixas ÷ dias trabalhados. Caixas por hora = caixas ÷ horas entre a 1ª e a última bipagem de cada sessão.</p>';
+  if(!cs.length)h+=vazio('Nenhum dado no período. Mude o período ou limpe os filtros.');
+  else{h+='<div class="tab-wrap"><table><thead><tr><th>Colaborador</th><th>Dias trabalhados</th><th>Sessões</th><th>Caixas</th><th>Média por dia</th><th>Caixas por hora</th><th>Tempo bipando</th><th>Melhor dia</th><th>% do total</th></tr></thead><tbody>';
+    cs.forEach(function(c){h+='<tr><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
+    var durT=cs.reduce(function(a,c){return a+c.dur},0);
+    h+='<tr class="total"><td class="t">TOTAL</td><td>'+fInt(r.dias)+'</td><td>'+fInt(tot.sess)+'</td><td>'+fInt(r.cx)+'</td><td>'+fDec(r.mediaColabDia)+'</td><td>'+fDec(r.cxHora)+'</td><td>'+fDur(durT)+'</td><td>-</td><td>'+(r.cx?'100,00%':'-')+'</td></tr></tbody></table></div>';
+    h+='<p class="nota">Linha TOTAL: dias com operação no período; média = caixas ÷ soma dos dias trabalhados de cada colaborador.</p>';}
+  h+='</section>';
+  if(estado.dados.unif.length)h+='<div class="aviso"><b>Nomes unificados</b>'+estado.dados.unif.map(function(u){return esc(u[0])+' foi somado a '+esc(u[1])}).join('; ')+'. Confira se são a mesma pessoa.</div>';
+  return h;
+}
+function telaColab(lst){
+  var dias=porDia(lst).filter(function(d){return d.cx>0}).reverse(),cs=porColab(lst).filter(function(c){return c.cx>0});
+  var h='<section class="painel"><h2>Caixas por dia e colaborador</h2><p class="sub">Cada célula mostra as caixas bipadas pelo colaborador no dia. Cor mais forte = mais caixas.</p>';
+  if(!dias.length)return h+vazio('Nenhuma bipagem no período. Mude o período ou limpe os filtros.')+'</section>';
+  var max=0;dias.forEach(function(d){cs.forEach(function(c){max=Math.max(max,d.c[c.colab]||0)})});
+  var pg=paginar('colab',dias,15);
+  h+='<div class="tab-wrap"><table><thead><tr><th>Data</th>'+cs.map(function(c){return '<th title="'+esc(c.colab)+'">'+esc(c.colab.split(' ').slice(0,2).join(' '))+'</th>'}).join('')+'<th>Total do dia</th><th>Colaboradores</th><th>Média</th></tr></thead><tbody>';
+  pg.itens.forEach(function(d){var n=Object.keys(d.c).length;h+='<tr><td>'+isoParaBr(d.iso)+'</td>'+cs.map(function(c){var v=d.c[c.colab]||0;var a=v?(0.12+0.55*v/max):0;
+      return '<td>'+(v?'<span class="calor" style="background:rgba(0,124,196,'+a.toFixed(2)+')">'+fInt(v)+'</span>':'-')+'</td>'}).join('')+'<td><b>'+fInt(d.cx)+'</b></td><td>'+fInt(n)+'</td><td>'+fDec(n?d.cx/n:0)+'</td></tr>'});
+  var tot=dias.reduce(function(a,d){return a+d.cx},0),nd=cs.reduce(function(a,c){return a+c.dias},0);
+  h+='<tr class="total"><td>TOTAL</td>'+cs.map(function(c){return '<td>'+fInt(c.cx)+'</td>'}).join('')+'<td>'+fInt(tot)+'</td><td>'+fInt(cs.length)+'</td><td>'+fDec(nd?tot/nd:0)+'</td></tr></tbody></table></div>'+pg.rodape();
+  h+='<p class="nota">TOTAL considera todos os dias do período filtrado, não só a página exibida.</p></section>';
+  return h;
+}
+var SIT={ok:['Confere','ok'],div:['Divergente','err'],zero:['Sem bipagem','at'],rep:['Caixa repetida','inf']};
+function telaCruz(lst){
+  var cont={ok:0,div:0,zero:0,rep:0};lst.forEach(function(s){cont[s.sit]++});
+  var rep=repetidasDia(lst),p=periodo();
+  var orf=estado.dados.orfas;
+  var r=resumo(lst),totSess=lst.reduce(function(a,s){return a+s.total},0);
+  var h='';
+  if(cont.div===0&&!orf.length)h+='<div class="aviso ok"><b>Sessões e bipagens conferem</b>O total de caixas de cada sessão bate com as bipagens lançadas para ela.</div>';
+  else h+='<div class="aviso err"><b>Há divergência entre sessões e bipagens</b>'+fInt(cont.div)+' sessão(ões) com total diferente das bipagens e '+fInt(orf.length)+' bipagem(ns) sem sessão. Revise na planilha as linhas indicadas abaixo.</div>';
+  if(rep.length)h+='<div class="aviso at"><b>Caixas bipadas mais de uma vez no mesmo dia</b>'+fInt(rep.length)+' caixa(s) aparecem repetidas no período. Elas contam em dobro na produtividade; veja a lista no fim da tela.</div>';
+  if(cont.zero)h+='<div class="aviso"><b>Sessões sem bipagem</b>'+fInt(cont.zero)+' login(s) no coletor sem nenhuma caixa bipada (login aberto e fechado, ou teste).</div>';
+  h+='<section class="painel"><h2>Sessões diárias x bipagens</h2><p class="sub">Cada linha é um login no coletor (aba Sessoes_Diarias) cruzado com as caixas bipadas nele (aba Bipagens).</p>';
+  h+='<div class="mini"><div><span>Sessões</span><b>'+fInt(lst.length)+'</b></div><div><span>Caixas na sessão</span><b>'+fInt(totSess)+'</b></div><div><span>Bipagens</span><b>'+fInt(r.cx)+'</b></div><div><span>Divergentes</span><b>'+fInt(cont.div)+'</b></div><div><span>Sem bipagem</span><b>'+fInt(cont.zero)+'</b></div><div><span>Com caixa repetida</span><b>'+fInt(cont.rep)+'</b></div></div>';
+  var segs=[['todas','Todas'],['div','Divergentes'],['zero','Sem bipagem'],['rep','Caixa repetida']];
+  h+='<div class="linha-filtro"><div class="seg" role="group" aria-label="Situação da sessão">'+segs.map(function(s){return '<button type="button" data-seg="'+s[0]+'" aria-pressed="'+(estado.segCruz===s[0])+'">'+s[1]+'</button>'}).join('')+'</div></div>';
+  var linhas=lst.filter(function(s){return estado.segCruz==='todas'||s.sit===estado.segCruz}).slice().sort(function(a,b){return a.iso<b.iso?1:a.iso>b.iso?-1:(b.ini||0)-(a.ini||0)});
+  if(!linhas.length)h+=vazio('Nenhuma sessão nessa situação no período.');
+  else{var pg=paginar('cruz'+estado.segCruz,linhas,20);
+    h+='<div class="tab-wrap"><table><thead><tr><th>Data</th><th>Colaborador</th><th>Sessão</th><th>Caixas na sessão</th><th>Bipagens</th><th>Diferença</th><th>1ª bipagem</th><th>Última bipagem</th><th>Duração</th><th>Caixas por hora</th><th>Repetidas</th><th>Situação</th></tr></thead><tbody>';
+    pg.itens.forEach(function(s){var st=SIT[s.sit];h+='<tr><td>'+isoParaBr(s.iso)+'</td><td class="t">'+esc(s.colab)+'</td><td>'+esc(s.id)+'</td><td>'+fInt(s.total)+'</td><td>'+fInt(s.n)+'</td><td>'+(s.dif?'<span class="'+(s.dif>0?'pos':'neg')+'">'+(s.dif>0?'+':'')+nf.format(s.dif)+'</span>':'-')+'</td><td>'+fHora(s.ini)+'</td><td>'+fHora(s.fim)+'</td><td>'+fDur(s.dur)+'</td><td>'+fDec(s.dur?s.n/(s.dur/60):0)+'</td><td>'+fInt(s.rep)+'</td><td><span class="etq '+st[1]+'">'+st[0]+'</span></td></tr>'});
+    var tT=linhas.reduce(function(a,s){return a+s.total},0),tN=linhas.reduce(function(a,s){return a+s.n},0),tD=linhas.reduce(function(a,s){return a+s.dur},0),tNd=linhas.reduce(function(a,s){return a+(s.dur?s.n:0)},0),tR=linhas.reduce(function(a,s){return a+s.rep},0);
+    h+='<tr class="total"><td>TOTAL</td><td class="t">'+fInt(linhas.length)+' sessões</td><td>-</td><td>'+fInt(tT)+'</td><td>'+fInt(tN)+'</td><td>'+(tN-tT?nf.format(tN-tT):'-')+'</td><td>-</td><td>-</td><td>'+fDur(tD)+'</td><td>'+fDec(tD?tNd/(tD/60):0)+'</td><td>'+fInt(tR)+'</td><td>-</td></tr></tbody></table></div>'+pg.rodape();}
+  h+='<p class="nota">Diferença = bipagens − caixas na sessão. Duração = da 1ª à última bipagem (turno da noite que passa da meia-noite é contado corrido). Situação: Confere (bate e sem repetição), Divergente (total diferente), Sem bipagem (login sem caixa), Caixa repetida (mesma caixa bipada 2 ou mais vezes na sessão).</p></section>';
+  h+='<section class="painel"><h2>Caixas repetidas no mesmo dia</h2><p class="sub">Mesmo código de caixa bipado mais de uma vez no dia, na mesma sessão ou em sessões diferentes.</p>';
+  if(!rep.length)h+='<div class="aviso ok"><b>Nenhuma caixa repetida</b>Não há código bipado mais de uma vez no mesmo dia neste período.</div>';
+  else{var pr=paginar('rep',rep,10);
+    h+='<div class="tab-wrap"><table><thead><tr><th>Data</th><th>Código da caixa</th><th>Vezes bipada</th><th>Colaboradores</th><th>Sessões</th></tr></thead><tbody>';
+    pr.itens.forEach(function(x){h+='<tr><td>'+isoParaBr(x.iso)+'</td><td>'+esc(x.cod)+'</td><td>'+fInt(x.vezes)+'</td><td class="t">'+esc(Object.keys(x.colabs).join(', '))+'</td><td>'+esc(Object.keys(x.sess).join(', '))+'</td></tr>'});
+    h+='<tr class="total"><td>TOTAL</td><td>'+fInt(rep.length)+' caixas</td><td>'+fInt(rep.reduce(function(a,x){return a+x.vezes},0))+'</td><td>-</td><td>-</td></tr></tbody></table></div>'+pr.rodape();}
+  h+='</section>';
+  h+='<section class="painel"><h2>Bipagens sem sessão</h2><p class="sub">Bipagens cujo ID_Sessao não existe na aba Sessoes_Diarias (todas as datas; não dá para saber o dia nem o colaborador).</p>';
+  if(!orf.length)h+='<div class="aviso ok"><b>Todas as bipagens têm sessão</b>Nenhuma bipagem órfã na planilha.</div>';
+  else{h+='<div class="tab-wrap"><table><thead><tr><th>ID da bipagem</th><th>ID da sessão informado</th><th>Hora</th><th>Código da caixa</th></tr></thead><tbody>';
+    orf.slice(0,50).forEach(function(o){h+='<tr><td>'+esc(o.id)+'</td><td>'+esc(o.sessao)+'</td><td>'+esc(o.hora)+'</td><td>'+esc(o.caixa)+'</td></tr>'});
+    h+='<tr class="total"><td>TOTAL</td><td>'+fInt(orf.length)+' bipagens</td><td>-</td><td>-</td></tr></tbody></table></div>';}
+  h+='</section>';
+  return h;
+}
+
+/* ---------- render ---------- */
+var TITULOS={geral:['Painel da embalagem','Caixas bipadas por dia e por colaborador, lidas ao vivo da planilha de bipagens.'],
+  colab:['Colaboradores por dia','Quanto cada colaborador bipou em cada dia do período.'],
+  cruz:['Sessões x Bipagens','Conferência entre os logins no coletor e as caixas bipadas em cada um.']};
+function render(){
+  var d=estado.dados;if(!d)return;
+  $('#titulo').textContent=TITULOS[estado.aba][0];$('#frase').textContent=TITULOS[estado.aba][1];
+  var p=periodo();
+  var cDe=$('#cDe');var invalido=p.de&&p.ate&&p.de>p.ate;cDe.classList.toggle('erro',!!invalido);
+  if(invalido){$('#conteudo').innerHTML=vazio('O período está invertido: a data inicial é maior que a final. Ajuste as datas ou limpe os filtros.');return;}
+  var lst=filtrar(d.sessoes,p);
+  var lstAnt=null,rotAnt='';
+  if(p.de&&p.ate){var mes=$('#fMes').value;var len=difDias(p.de,p.ate)+1;var aDe,aAte;
+    if(mes&&mes!=='pers'){var py=+mes.slice(0,4),pm=+mes.slice(5,7)-1;if(pm===0){pm=12;py--}var ym=py+'-'+pad(pm);aDe=ym+'-01';aAte=ym+'-'+pad(new Date(py,pm,0).getDate());rotAnt=nomeMes(ym);}
+    else{aAte=addDias(p.de,-1);aDe=addDias(aAte,-(len-1));rotAnt=isoParaBr(aDe)+' a '+isoParaBr(aAte);}
+    var temDado=d.sessoes.some(function(s){return s.iso<p.de});
+    lstAnt=temDado?filtrar(d.sessoes,{de:aDe,ate:aAte,colab:p.colab}):null;}
+  var h=estado.aba==='geral'?telaGeral(lst,lstAnt,rotAnt):estado.aba==='colab'?telaColab(lst):telaCruz(lst);
+  $('#conteudo').innerHTML=h;
+  var cont=d.sessoes.filter(function(s){return s.sit==='div'}).length+d.orfas.length;
+  var pil=$('#pilula');pil.hidden=!cont;pil.textContent=cont;
+  $('#btnExportar').disabled=false;
+}
+$('#conteudo').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pag){estado.pag[b.dataset.pag]=+b.dataset.p;render();}
+  else if(b.dataset.seg){estado.segCruz=b.dataset.seg;render();}
+  else if(b.dataset.acao==='limpar'){$('#btnLimpar').click();}
+});
+
+/* ---------- exportar ---------- */
+$('#btnExportar').addEventListener('click',function(){
+  var p=periodo(),lst=filtrar(estado.dados.sessoes,p),linhas;
+  function c(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  if(estado.aba==='cruz'){linhas=[['Data','Colaborador','Sessão','Caixas na sessão','Bipagens','Diferença','1ª bipagem','Última bipagem','Duração (min)','Caixas repetidas','Situação']];
+    lst.forEach(function(s){linhas.push([isoParaBr(s.iso),s.colab,s.id,s.total,s.n,s.dif,fHora(s.ini),fHora(s.fim),Math.round(s.dur),s.rep,SIT[s.sit][0]])});}
+  else if(estado.aba==='colab'){var cs=porColab(lst);linhas=[['Data'].concat(cs.map(function(x){return x.colab}),['Total do dia'])];
+    porDia(lst).forEach(function(d){linhas.push([isoParaBr(d.iso)].concat(cs.map(function(x){return d.c[x.colab]||0}),[d.cx]))});}
+  else{linhas=[['Colaborador','Dias trabalhados','Sessões','Caixas','Média por dia','Caixas por hora','Melhor dia','Caixas no melhor dia']];
+    porColab(lst).forEach(function(x){linhas.push([x.colab,x.dias,x.sess,x.cx,nf1.format(x.media),nf1.format(x.cxHora),x.melhor?isoParaBr(x.melhor):'',x.melhorQ])});}
+  var csv='﻿'+linhas.map(function(l){return l.map(c).join(';')}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  var nome={geral:'produtividade_colaboradores',colab:'colaboradores_por_dia',cruz:'sessoes_x_bipagens'}[estado.aba];
+  a.download='rv_embalagem_'+nome+(p.de?'_'+p.de:'')+(p.ate?'_a_'+p.ate:'')+'.csv';document.body.appendChild(a);a.click();a.remove();
+  toast('Relatório exportado.');
+});
+
+/* ---------- carga ao vivo ---------- */
+function carregar(){
+  return Promise.all([gviz('Sessoes_Diarias'),gviz('Bipagens')]).then(function(r){
+    estado.dados=montar(tabela(r[0]),tabela(r[1]));
+    if(estado.primeira===undefined)estado.primeira=true;
+    preencherFiltros();render();
+    var t=estado.dados.lidoEm;$('#ponto').classList.remove('erro');
+    $('#baseTxt').textContent='Base atualizada hoje às '+pad(t.getHours())+':'+pad(t.getMinutes());
+  }).catch(function(){
+    $('#ponto').classList.add('erro');$('#baseTxt').textContent='Falha ao ler a planilha';
+    if(!estado.dados)$('#conteudo').innerHTML='<div class="aviso err"><b>Não foi possível ler a planilha</b>Confira se a planilha "Remuneração Variável - Embalagem" continua compartilhada para quem tem o link e recarregue a página.</div>';
+  });
+}
+carregar();setInterval(carregar,RECARGA_MIN*60000);
+})();
+</script>
+</body>
+</html>
