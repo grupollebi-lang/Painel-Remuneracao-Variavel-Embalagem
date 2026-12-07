@@ -165,6 +165,7 @@ tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:70
 <nav class="abas" aria-label="Seções">
   <div class="abas-in" role="tablist">
     <button class="aba" role="tab" data-aba="geral" aria-selected="true">Painel geral</button>
+    <button class="aba" role="tab" data-aba="resumo" aria-selected="false">Resumo mensal</button>
     <button class="aba" role="tab" data-aba="colab" aria-selected="false">Colaboradores por dia</button>
     <button class="aba" role="tab" data-aba="cruz" aria-selected="false">Sessões x Bipagens <span class="pilula" id="pilula" hidden>0</span></button>
   </div>
@@ -184,8 +185,9 @@ tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:70
     <div class="filtros">
       <div class="campo"><label for="fGestor">Gestor</label><select id="fGestor"><option value="">Todos os gestores</option><option value="Suel">SUEL</option><option value="Alan">ALAN</option></select></div>
       <div class="campo"><label for="fColab">Colaborador</label><select id="fColab"></select></div>
+      <div class="campo" id="cMes" hidden><label for="fMes">Mês</label><select id="fMes"></select></div>
       <div class="campo" id="cDe"><label for="fDe">De</label><input type="date" id="fDe"><div class="msg">Informe uma data inicial menor que a final.</div></div>
-      <div class="campo"><label for="fAte">Até</label><input type="date" id="fAte"></div>
+      <div class="campo" id="cAte"><label for="fAte">Até</label><input type="date" id="fAte"></div>
     </div>
   </section>
 
@@ -202,6 +204,7 @@ var RECARGA_MIN=5;
 var EQUIPE_SUEL=['RAINARA FREITAS AVELINO RODRIGUES','IAGO SALVADOR DOS SANTOS CIODARO','GABRIEL RODRIGUES SOBRINHO','MARIANE SOUZA MACHADO','ARTHUR WENDEL SIMOES DE SANTANA','THOR MATHEUS GARCIA PAVAO BARBOSA DA SILVA','PHILLIPE PRADO CASIMIRO','TAIANE LIMA OLIVEIRA','THAIANE CRISTINA DA SILVA SOUSA'];
 var GESTORES={Suel:'Diurno/Tarde',Alan:'Noturno'};
 function semAcento(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function nomeCurto(n){var w=String(n||'').split(' ').filter(Boolean),out=[];for(var i=0;i<w.length;i++){out.push(w[i]);if(out.length>=2&&!/^(DE|DA|DO|DOS|DAS|E)$/.test(w[i]))break;}return out.join(' ')}
 function gestorDe(nome){var n=semAcento(nome);return EQUIPE_SUEL.some(function(s){s=semAcento(s);return s===n||s.indexOf(n+' ')===0})?'Suel':'Alan'}
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -307,18 +310,21 @@ function preencherFiltros(){
   var d=estado.dados,colabs={};
   d.sessoes.forEach(function(s){colabs[s.colab]=1});
   if(estado.primeira){estado.primeira=false;periodoPadrao();}
+  var meses={};d.sessoes.forEach(function(x){if(x.n>0)meses[x.iso.slice(0,7)]=1});var ms=Object.keys(meses).sort().reverse();
+  var fm=$('#fMes'),am=fm.value;fm.innerHTML=ms.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>'}).join('');fm.value=ms.indexOf(am)>=0?am:(ms[0]||'');
   estado.colabs=Object.keys(colabs);preencherColab();
 }
 function preencherColab(){
   var fc=$('#fColab'),ac=fc.value,g=$('#fGestor').value;
   var base=(estado.colabs||[]).slice();EQUIPE_SUEL.forEach(function(n){if(base.indexOf(n)<0)base.push(n)});
   var cs=base.filter(function(c){return !g||gestorDe(c)===g}).sort();
-  fc.innerHTML='<option value="">Todos os colaboradores</option>'+cs.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+  fc.innerHTML='<option value="">Todos os colaboradores</option>'+cs.map(function(c){return '<option value="'+esc(c)+'">'+esc(nomeCurto(c))+'</option>'}).join('');
   fc.value=cs.indexOf(ac)>=0?ac:'';
 }
 $('#fGestor').addEventListener('change',function(){preencherColab();estado.pag={};render()});
 function hojeIso(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function periodoPadrao(){var h=hojeIso();$('#fDe').value=h.slice(0,8)+'01';$('#fAte').value=h;}
+$('#fMes').addEventListener('change',function(){estado.dia='';estado.pag={};render()});
 ['#fDe','#fAte'].forEach(function(s){$(s).addEventListener('change',function(){estado.pag={};render()})});
 $('#fColab').addEventListener('change',function(){estado.pag={};render()});
 $('#btnLimpar').addEventListener('click',function(){$('#fGestor').value='';preencherColab();periodoPadrao();$('#fColab').value='';estado.pag={};estado.segCruz='todas';render();toast('Filtros limpos.')});
@@ -384,7 +390,7 @@ function graficoDias(dias){
 function ranking(cs){
   if(!cs.length)return vazio('Nenhum colaborador com bipagem no período.');
   var max=cs[0].cx||1;
-  return '<div class="rank">'+cs.map(function(c){return '<div class="rank-l"><span class="n" title="'+esc(c.colab)+'">'+esc(c.colab)+'</span><div><div class="b" style="width:'+Math.max(1,c.cx/max*100)+'%"></div></div><span class="q">'+fInt(c.cx)+'</span></div>'}).join('')+'</div>';
+  return '<div class="rank">'+cs.map(function(c){return '<div class="rank-l"><span class="n" title="'+esc(c.colab)+'">'+esc(nomeCurto(c.colab))+'</span><div><div class="b" style="width:'+Math.max(1,c.cx/max*100)+'%"></div></div><span class="q">'+fInt(c.cx)+'</span></div>'}).join('')+'</div>';
 }
 
 /* ---------- telas ---------- */
@@ -411,13 +417,13 @@ function telaGeral(lst,lstAnt,rotAnt){
   var lastSuel=-1;csG.forEach(function(c,i){if(c.gestor==='Suel')lastSuel=i});
   csG=csG.filter(function(c){return semBip.indexOf(c.colab)<0});
   if(!cs.length&&!semBip.length)h+=vazio('Nenhum dado no período. Mude o período ou limpe os filtros.');
-  else if(!cs.length)h+='<div class="aviso at"><b>Sem bipagem registrada</b>'+esc(semBip.join(', '))+' não tem nenhuma caixa bipada no período escolhido.</div>';
+  else if(!cs.length)h+='<div class="aviso at"><b>Sem bipagem registrada</b>'+esc(semBip.map(nomeCurto).join(', '))+' não tem nenhuma caixa bipada no período escolhido.</div>';
   else{h+='<div class="tab-wrap"><table><thead><tr><th>Gestor</th><th>Colaborador</th><th>Dias trabalhados</th><th>Sessões</th><th>Caixas</th><th>Média por dia</th><th>Caixas por hora</th><th>Tempo bipando</th><th>Melhor dia</th><th>% do total</th></tr></thead><tbody>';
     var linhasP=[];csG.forEach(function(c){linhasP.push(c)});
     var pos=0;linhasP.forEach(function(c,i){if(c.gestor==='Suel')pos=i+1});
     Array.prototype.splice.apply(linhasP,[pos,0].concat(semBip.map(function(n){return {colab:n,gestor:'Suel',vazio:true}})));
-    linhasP.forEach(function(c){if(c.vazio){h+='<tr><td class="t">Suel</td><td class="t">'+esc(c.colab)+'</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="etq at">Sem bipagem</span></td><td>-</td></tr>';return;}
-      h+='<tr><td class="t">'+c.gestor+'</td><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
+    linhasP.forEach(function(c){if(c.vazio){h+='<tr><td class="t">Suel</td><td class="t">'+esc(nomeCurto(c.colab))+'</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="etq at">Sem bipagem</span></td><td>-</td></tr>';return;}
+      h+='<tr><td class="t">'+c.gestor+'</td><td class="t">'+esc(nomeCurto(c.colab))+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
     var durT=cs.reduce(function(a,c){return a+c.dur},0);
     h+='<tr class="total"><td class="t">TOTAL</td><td class="t">-</td><td>'+fInt(r.dias)+'</td><td>'+fInt(tot.sess)+'</td><td>'+fInt(r.cx)+'</td><td>'+fDec(r.mediaColabDia)+'</td><td>'+fDec(r.cxHora)+'</td><td>'+fDur(durT)+'</td><td>-</td><td>'+(r.cx?'100,00%':'-')+'</td></tr></tbody></table></div>';
     if(semBip.length)h+='<p class="nota">Sem bipagem: está na lista do Suel, mas não tem nenhuma caixa bipada no período (nome não aparece na aba Sessoes_Diarias).</p>';
@@ -441,7 +447,7 @@ function telaColab(lst){
   var max=0;dias.forEach(function(d){cs.forEach(function(c){max=Math.max(max,d.c[c.colab]||0)})});
   var pg=paginar('colab',dias,15);
   var grp=['Suel','Alan'].map(function(g){return [g,cs.filter(function(c){return c.gestor===g}).length]}).filter(function(x){return x[1]});
-  h+='<div class="tab-wrap"><table><thead><tr><th></th>'+grp.map(function(x){return '<th colspan="'+x[1]+'">'+x[0]+' - '+GESTORES[x[0]].toLowerCase()+'</th>'}).join('')+'<th colspan="3"></th></tr><tr><th>Data</th>'+cs.map(function(c){return '<th title="'+esc(c.colab)+'">'+esc(c.colab.split(' ').slice(0,2).join(' '))+'</th>'}).join('')+'<th>Total do dia</th><th>Colaboradores</th><th>Média</th></tr></thead><tbody>';
+  h+='<div class="tab-wrap"><table><thead><tr><th></th>'+grp.map(function(x){return '<th colspan="'+x[1]+'">'+x[0]+' - '+GESTORES[x[0]].toLowerCase()+'</th>'}).join('')+'<th colspan="3"></th></tr><tr><th>Data</th>'+cs.map(function(c){return '<th title="'+esc(c.colab)+'">'+esc(nomeCurto(c.colab))+'</th>'}).join('')+'<th>Total do dia</th><th>Colaboradores</th><th>Média</th></tr></thead><tbody>';
   pg.itens.forEach(function(d){var n=Object.keys(d.c).length;h+='<tr><td>'+isoParaBr(d.iso)+'</td>'+cs.map(function(c){var v=d.c[c.colab]||0;var a=v?(0.12+0.55*v/max):0;
       return '<td>'+(v?'<span class="calor" style="background:rgba(0,124,196,'+a.toFixed(2)+')">'+fInt(v)+'</span>':'-')+'</td>'}).join('')+'<td><b>'+fInt(d.cx)+'</b></td><td>'+fInt(n)+'</td><td>'+fDec(n?d.cx/n:0)+'</td></tr>'});
   var tot=dias.reduce(function(a,d){return a+d.cx},0),nd=cs.reduce(function(a,c){return a+c.dias},0);
@@ -468,7 +474,7 @@ function telaCruz(lst){
   if(!linhas.length)h+=vazio('Nenhuma sessão nessa situação no período.');
   else{var pg=paginar('cruz'+estado.segCruz,linhas,20);
     h+='<div class="tab-wrap"><table><thead><tr><th>Data</th><th>Gestor</th><th>Colaborador</th><th>Sessão</th><th>Caixas na sessão</th><th>Bipagens</th><th>Diferença</th><th>1ª bipagem</th><th>Última bipagem</th><th>Duração</th><th>Caixas por hora</th><th>Repetidas</th><th>Situação</th></tr></thead><tbody>';
-    pg.itens.forEach(function(s){var st=SIT[s.sit];h+='<tr><td>'+isoParaBr(s.iso)+'</td><td class="t">'+s.gestor+'</td><td class="t">'+esc(s.colab)+'</td><td>'+esc(s.id)+'</td><td>'+fInt(s.total)+'</td><td>'+fInt(s.n)+'</td><td>'+(s.dif?'<span class="'+(s.dif>0?'pos':'neg')+'">'+(s.dif>0?'+':'')+nf.format(s.dif)+'</span>':'-')+'</td><td>'+fHora(s.ini)+'</td><td>'+fHora(s.fim)+'</td><td>'+fDur(s.dur)+'</td><td>'+fDec(s.dur?s.n/(s.dur/60):0)+'</td><td>'+fInt(s.rep)+'</td><td><span class="etq '+st[1]+'">'+st[0]+'</span></td></tr>'});
+    pg.itens.forEach(function(s){var st=SIT[s.sit];h+='<tr><td>'+isoParaBr(s.iso)+'</td><td class="t">'+s.gestor+'</td><td class="t">'+esc(nomeCurto(s.colab))+'</td><td>'+esc(s.id)+'</td><td>'+fInt(s.total)+'</td><td>'+fInt(s.n)+'</td><td>'+(s.dif?'<span class="'+(s.dif>0?'pos':'neg')+'">'+(s.dif>0?'+':'')+nf.format(s.dif)+'</span>':'-')+'</td><td>'+fHora(s.ini)+'</td><td>'+fHora(s.fim)+'</td><td>'+fDur(s.dur)+'</td><td>'+fDec(s.dur?s.n/(s.dur/60):0)+'</td><td>'+fInt(s.rep)+'</td><td><span class="etq '+st[1]+'">'+st[0]+'</span></td></tr>'});
     var tT=linhas.reduce(function(a,s){return a+s.total},0),tN=linhas.reduce(function(a,s){return a+s.n},0),tD=linhas.reduce(function(a,s){return a+s.dur},0),tNd=linhas.reduce(function(a,s){return a+(s.dur?s.n:0)},0),tR=linhas.reduce(function(a,s){return a+s.rep},0);
     h+='<tr class="total"><td>TOTAL</td><td class="t">-</td><td class="t">'+fInt(linhas.length)+' sessões</td><td>-</td><td>'+fInt(tT)+'</td><td>'+fInt(tN)+'</td><td>'+(tN-tT?nf.format(tN-tT):'-')+'</td><td>-</td><td>-</td><td>'+fDur(tD)+'</td><td>'+fDec(tD?tNd/(tD/60):0)+'</td><td>'+fInt(tR)+'</td><td>-</td></tr></tbody></table></div>'+pg.rodape();}
   h+='<p class="nota">Diferença = bipagens − caixas na sessão. Duração = da 1ª à última bipagem (turno da noite que passa da meia-noite é contado corrido). Situação: Confere (bate e sem repetição), Divergente (total diferente), Sem bipagem (login sem caixa), Caixa repetida (mesma caixa bipada 2 ou mais vezes na sessão).</p></section>';
@@ -476,7 +482,7 @@ function telaCruz(lst){
   if(!rep.length)h+='<div class="aviso ok"><b>Nenhuma caixa repetida</b>Não há código bipado mais de uma vez no mesmo dia neste período.</div>';
   else{var pr=paginar('rep',rep,10);
     h+='<div class="tab-wrap"><table><thead><tr><th>Data</th><th>Código da caixa</th><th>Vezes bipada</th><th>Colaboradores</th><th>Sessões</th></tr></thead><tbody>';
-    pr.itens.forEach(function(x){h+='<tr><td>'+isoParaBr(x.iso)+'</td><td>'+esc(x.cod)+'</td><td>'+fInt(x.vezes)+'</td><td class="t">'+esc(Object.keys(x.colabs).join(', '))+'</td><td>'+esc(Object.keys(x.sess).join(', '))+'</td></tr>'});
+    pr.itens.forEach(function(x){h+='<tr><td>'+isoParaBr(x.iso)+'</td><td>'+esc(x.cod)+'</td><td>'+fInt(x.vezes)+'</td><td class="t">'+esc(Object.keys(x.colabs).map(nomeCurto).join(', '))+'</td><td>'+esc(Object.keys(x.sess).join(', '))+'</td></tr>'});
     h+='<tr class="total"><td>TOTAL</td><td>'+fInt(rep.length)+' caixas</td><td>'+fInt(rep.reduce(function(a,x){return a+x.vezes},0))+'</td><td>-</td><td>-</td></tr></tbody></table></div>'+pr.rodape();}
   h+='</section>';
   h+='<section class="painel"><h2>Bipagens sem sessão</h2><p class="sub">Bipagens cujo ID_Sessao não existe na aba Sessoes_Diarias (todas as datas; não dá para saber o dia nem o colaborador).</p>';
@@ -488,14 +494,94 @@ function telaCruz(lst){
   return h;
 }
 
+/* ---------- resumo mensal ---------- */
+function graficoBarras(itens,legenda){
+  if(!itens.length)return vazio('Nenhuma bipagem no mês. Escolha outro mês ou limpe os filtros.');
+  var W=520,H=240,ml=46,mr=10,mt=18,mb=46,w=W-ml-mr,h=H-mt-mb;
+  var max=Math.max.apply(null,itens.map(function(d){return d.val}))||1;
+  var passo=Math.pow(10,Math.floor(Math.log10(max)));var nice=[1,2,2.5,5,10].map(function(x){return x*passo}).find(function(x){return max/x<=5})||passo*10;
+  var topo=Math.ceil(max/nice)*nice,g='';
+  for(var v=0;v<=topo;v+=nice){var y=mt+h-(v/topo)*h;g+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grade)"/><text x="'+(ml-6)+'" y="'+(y+4)+'" text-anchor="end">'+nf.format(v)+'</text>';}
+  var bw=w/itens.length,imax=0;itens.forEach(function(d,i){if(d.val>itens[imax].val)imax=i});
+  itens.forEach(function(d,i){var bh=(d.val/topo)*h,x=ml+i*bw+bw*.2,cx=ml+i*bw+bw/2;
+    g+='<rect x="'+x+'" y="'+(mt+h-bh)+'" width="'+Math.max(1,bw*.6)+'" height="'+bh+'" fill="'+(i===imax?'var(--amarelo)':'var(--azul)')+'" rx="2"><title>'+esc(d.tip||d.rot)+': '+nf.format(d.val)+' caixas</title></rect>';
+    if(d.val)g+='<text x="'+cx+'" y="'+(mt+h-bh-5)+'" text-anchor="middle" style="font-weight:700;fill:var(--texto)">'+nf.format(d.val)+'</text>';
+    g+='<text x="'+cx+'" y="'+(H-mb+16)+'" text-anchor="middle">'+esc(d.rot)+'</text>';
+    if(d.rot2)g+='<text x="'+cx+'" y="'+(H-mb+30)+'" text-anchor="middle">'+esc(d.rot2)+'</text>';});
+  g+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+(mt+h)+'" y2="'+(mt+h)+'" stroke="var(--borda)"/>';
+  return '<div class="graf"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(legenda)+'">'+g+'</svg></div><div class="legenda"><span><i style="background:var(--azul)"></i>'+esc(legenda)+'</span><span><i style="background:var(--amarelo)"></i>Pico</span></div>';
+}
+function telaResumo(base,mes){
+  if(!mes)return vazio('Ainda não há bipagens na planilha.');
+  var lst=base.filter(function(s){return s.iso.slice(0,7)===mes});
+  var y=+mes.slice(0,4),m=+mes.slice(5,7),py=m===1?y-1:y,pm=m===1?12:m-1,ant=py+'-'+pad(pm);
+  var lstAnt=base.filter(function(s){return s.iso.slice(0,7)===ant});
+  var r=resumo(lst),ra=lstAnt.length?resumo(lstAnt):null;
+  var cs=porColab(lst).filter(function(c){return c.cx>0});
+  var top=cs[0];
+  var h='<div class="kpis" style="grid-template-columns:repeat(4,1fr)">';
+  h+='<div class="kpi"><div class="r">Total de caixas bipadas</div><div class="v">'+fInt(r.cx)+'</div>'+variacao(r.cx,ra&&ra.cx,nomeMes(ant))+'</div>';
+  h+='<div class="kpi"><div class="r">Média diária por colaborador</div><div class="v">'+fDec(r.mediaColabDia)+'</div>'+variacao(r.mediaColabDia,ra&&ra.mediaColabDia,nomeMes(ant))+'</div>';
+  h+='<div class="kpi"><div class="r">Colaborador mais produtivo</div><div class="v" style="font-size:20px">'+(top?esc(nomeCurto(top.colab)):'-')+'</div><div class="d">'+(top?fInt(top.cx)+' caixas ('+fPct(r.cx?top.cx/r.cx*100:0)+' do mês)':'sem bipagem no mês')+'</div></div>';
+  h+='<div class="kpi"><div class="r">Média por dia</div><div class="v">'+fDec(r.mediaDia)+'</div>'+variacao(r.mediaDia,ra&&ra.mediaDia,nomeMes(ant))+'</div>';
+  h+='</div>';
+  h+='<p class="nota" style="margin:-8px 0 14px">Média diária por colaborador = caixas ÷ soma dos dias trabalhados de cada colaborador. Média por dia = caixas ÷ dias com bipagem no mês ('+fInt(r.dias)+' dias, corridos, só os que tiveram operação).</p>';
+  /* colaborador x dia */
+  var ult=new Date(y,m,0).getDate(),dias=[];for(var i=1;i<=ult;i++)dias.push(mes+'-'+pad(i));
+  var md={};lst.forEach(function(s){if(!s.n)return;var k=s.colab+'|'+s.iso;md[k]=(md[k]||0)+s.n});
+  var diasCom=dias.filter(function(dd){return lst.some(function(s){return s.iso===dd&&s.n>0})});
+  h+='<section class="painel"><h2>Produção por colaborador e dia - '+nomeMes(mes)+'</h2><p class="sub">Caixas bipadas por dia. Só aparecem os dias com bipagem.</p>';
+  if(!cs.length)h+=vazio('Nenhuma bipagem no mês. Escolha outro mês ou limpe os filtros.');
+  else{h+='<div class="tab-wrap"><table><thead><tr><th>Colaborador</th>'+diasCom.map(function(dd){return '<th>'+dd.slice(8)+'/'+dd.slice(5,7)+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
+    var csG=cs.slice().sort(function(a,b){return a.gestor===b.gestor?b.cx-a.cx:(a.gestor==='Suel'?-1:1)});
+    csG.forEach(function(c){h+='<tr><td class="t">'+esc(nomeCurto(c.colab))+'</td>'+diasCom.map(function(dd){return '<td>'+fInt(md[c.colab+'|'+dd])+'</td>'}).join('')+'<td><b>'+fInt(c.cx)+'</b></td></tr>'});
+    h+='<tr class="total"><td class="t">TOTAL</td>'+diasCom.map(function(dd){var t=0;cs.forEach(function(c){t+=md[c.colab+'|'+dd]||0});return '<td>'+fInt(t)+'</td>'}).join('')+'<td>'+fInt(r.cx)+'</td></tr></tbody></table></div>';}
+  h+='</section>';
+  /* ranking + semanas */
+  var sem={};lst.forEach(function(s){if(!s.n)return;var dt=new Date(s.iso+'T12:00:00'),dw=(dt.getDay()+6)%7;var ini=addDias(s.iso,-dw);if(ini<mes+'-01')ini=mes+'-01';var fim=addDias(addDias(s.iso,-dw),6);if(fim>mes+'-'+pad(ult))fim=mes+'-'+pad(ult);
+    var k=ini;(sem[k]||(sem[k]={ini:ini,fim:fim,val:0})).val+=s.n});
+  var itens=Object.keys(sem).sort().map(function(k,i){var w=sem[k];return {rot:'Semana '+(i+1),rot2:w.ini.slice(8)+' a '+w.fim.slice(8)+'/'+w.fim.slice(5,7),tip:isoParaBr(w.ini)+' a '+isoParaBr(w.fim),val:w.val}});
+  h+='<div class="grid2" style="grid-template-columns:1fr 1fr"><section class="painel"><h2>Produtividade por colaborador</h2><p class="sub">Caixas bipadas no mês.</p>'+ranking(cs)+'</section>';
+  h+='<section class="painel"><h2>Picos de produtividade por semana</h2><p class="sub">Caixas bipadas em cada semana do mês (segunda a domingo).</p>'+graficoBarras(itens,'Caixas na semana')+'</section></div>';
+  /* hora a hora */
+  var diasBip=diasCom.slice().reverse();var dia=estado.dia&&diasBip.indexOf(estado.dia)>=0?estado.dia:(diasBip[0]||'');estado.dia=dia;
+  h+='<section class="painel"><div class="linha-filtro"><div><h2>Acompanhamento hora a hora</h2><p class="sub" style="margin:0">Caixas bipadas por faixa de hora no dia escolhido. Turno da noite que passa da meia-noite fica no dia da sessão.</p></div>';
+  h+='<div class="campo" style="min-width:180px"><label for="fDia">Dia</label><select id="fDia">'+diasBip.map(function(dd){return '<option value="'+dd+'"'+(dd===dia?' selected':'')+'>'+isoParaBr(dd)+'</option>'}).join('')+'</select></div></div>';
+  if(!dia)h+=vazio('Nenhuma bipagem no mês.');
+  else{var hh={},hs={},ord=function(x){return (x+18)%24};/* ordem começando às 06h */
+    lst.filter(function(s){return s.iso===dia}).forEach(function(s){s.bips.forEach(function(b){if(b.min==null)return;var hr=Math.floor(b.min/60)%24;hs[hr]=1;var k=s.colab;(hh[k]||(hh[k]={}))[hr]=(hh[k][hr]||0)+1})});
+    var horas=Object.keys(hs).map(Number).sort(function(a,b){return ord(a)-ord(b)});
+    var ini=ord(horas[0]),fim=ord(horas[horas.length-1]),cols=[];for(var o=ini;o<=fim;o++)cols.push((o+6)%24);
+    var colsD=Object.keys(hh).sort(function(a,b){var ta=0,tb=0;for(var k in hh[a])ta+=hh[a][k];for(var k2 in hh[b])tb+=hh[b][k2];return tb-ta});
+    h+='<div class="tab-wrap"><table><thead><tr><th>Colaborador</th>'+cols.map(function(c){return '<th>'+pad(c)+':00-'+pad((c+1)%24)+':00</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
+    var totH={},tg=0;
+    colsD.forEach(function(k){var t=0;h+='<tr><td class="t">'+esc(nomeCurto(k))+'</td>'+cols.map(function(c){var v=hh[k][c]||0;t+=v;totH[c]=(totH[c]||0)+v;return '<td>'+fInt(v)+'</td>'}).join('')+'<td><b>'+fInt(t)+'</b></td></tr>';tg+=t});
+    h+='<tr class="total"><td class="t">TOTAL</td>'+cols.map(function(c){return '<td>'+fInt(totH[c])+'</td>'}).join('')+'<td>'+fInt(tg)+'</td></tr></tbody></table></div>';}
+  h+='</section>';
+  /* evolução mensal */
+  var porMes={},meses={},cols2={};base.forEach(function(s){if(!s.n)return;var mm=s.iso.slice(0,7);meses[mm]=1;cols2[s.colab]=1;var k=s.colab+'|'+mm;porMes[k]=(porMes[k]||0)+s.n});
+  var lm=Object.keys(meses).sort(),lc=Object.keys(cols2).sort(function(a,b){var ga=gestorDe(a),gb=gestorDe(b);return ga===gb?(a<b?-1:1):(ga==='Suel'?-1:1)});
+  h+='<section class="painel"><h2>Evolução mensal por colaborador</h2><p class="sub">Caixas bipadas em cada mês. O mês escolhido fica destacado.</p>';
+  if(!lm.length)h+=vazio('Nenhuma bipagem na planilha.');
+  else{h+='<div class="tab-wrap"><table><thead><tr><th>Gestor</th><th>Colaborador</th>'+lm.map(function(mm){return '<th'+(mm===mes?' style="border-bottom:3px solid var(--amarelo)"':'')+'>'+nomeMes(mm)+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
+    var tm={},tt=0;
+    lc.forEach(function(c){var t=0;h+='<tr><td class="t">'+gestorDe(c)+'</td><td class="t">'+esc(nomeCurto(c))+'</td>'+lm.map(function(mm){var v=porMes[c+'|'+mm]||0;t+=v;tm[mm]=(tm[mm]||0)+v;return '<td'+(mm===mes?' style="font-weight:700"':'')+'>'+fInt(v)+'</td>'}).join('')+'<td><b>'+fInt(t)+'</b></td></tr>';tt+=t});
+    h+='<tr class="total"><td class="t">TOTAL</td><td class="t">-</td>'+lm.map(function(mm){return '<td>'+fInt(tm[mm])+'</td>'}).join('')+'<td>'+fInt(tt)+'</td></tr></tbody></table></div>';}
+  h+='</section>';
+  return h;
+}
+
 /* ---------- render ---------- */
 var TITULOS={geral:['Painel da embalagem','Caixas bipadas por dia e por colaborador, lidas ao vivo da planilha de bipagens.'],
+  resumo:['Resumo mensal','Produtividade do mês escolhido: totais, médias, colaborador mais produtivo, semanas e hora a hora.'],
   colab:['Colaboradores por dia','Quanto cada colaborador bipou em cada dia do período.'],
   cruz:['Sessões x Bipagens','Conferência entre os logins no coletor e as caixas bipadas em cada um.']};
 function render(){
   var d=estado.dados;if(!d)return;
+  var ehResumo=estado.aba==='resumo';$('#cMes').hidden=!ehResumo;$('#cDe').hidden=ehResumo;$('#cAte').hidden=ehResumo;
   $('#titulo').textContent=TITULOS[estado.aba][0].toUpperCase();$('#frase').textContent=TITULOS[estado.aba][1];
   var p=periodo();
+  if(ehResumo){$('#conteudo').innerHTML=telaResumo(filtrar(d.sessoes,{gestor:p.gestor,colab:p.colab}),$('#fMes').value);atualizarPilula();return;}
   var cDe=$('#cDe');var invalido=p.de&&p.ate&&p.de>p.ate;cDe.classList.toggle('erro',!!invalido);
   if(invalido){$('#conteudo').innerHTML=vazio('O período está invertido: a data inicial é maior que a final. Ajuste as datas ou limpe os filtros.');return;}
   var lst=filtrar(d.sessoes,p);
@@ -508,10 +594,13 @@ function render(){
     var temDado=d.sessoes.some(function(s){return s.iso<p.de});
     lstAnt=temDado?filtrar(d.sessoes,{de:aDe,ate:aAte,colab:p.colab,gestor:p.gestor}):null;}
   var h=estado.aba==='geral'?telaGeral(lst,lstAnt,rotAnt):estado.aba==='colab'?telaColab(lst):telaCruz(lst);
-  $('#conteudo').innerHTML=h;
+  $('#conteudo').innerHTML=h;atualizarPilula();
+}
+function atualizarPilula(){var d=estado.dados;
   var cont=d.sessoes.filter(function(s){return s.sit==='div'}).length+d.orfas.length;
   var pil=$('#pilula');pil.hidden=!cont;pil.textContent=cont;
 }
+$('#conteudo').addEventListener('change',function(e){if(e.target.id==='fDia'){estado.dia=e.target.value;render();}});
 $('#conteudo').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.dataset.pag){estado.pag[b.dataset.pag]=+b.dataset.p;render();}
