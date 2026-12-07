@@ -416,14 +416,13 @@ function telaGeral(lst,lstAnt,rotAnt){
     var linhasP=[];csG.forEach(function(c){linhasP.push(c)});
     var pos=0;linhasP.forEach(function(c,i){if(c.gestor==='Suel')pos=i+1});
     Array.prototype.splice.apply(linhasP,[pos,0].concat(semBip.map(function(n){return {colab:n,gestor:'Suel',vazio:true}})));
-    linhasP.forEach(function(c){if(c.vazio){h+='<tr><td class="t">Suel ('+GESTORES.Suel+')</td><td class="t">'+esc(c.colab)+'</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="etq at">Sem bipagem</span></td><td>-</td></tr>';return;}
-      h+='<tr><td class="t">'+c.gestor+' ('+GESTORES[c.gestor]+')</td><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
+    linhasP.forEach(function(c){if(c.vazio){h+='<tr><td class="t">Suel</td><td class="t">'+esc(c.colab)+'</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="etq at">Sem bipagem</span></td><td>-</td></tr>';return;}
+      h+='<tr><td class="t">'+c.gestor+'</td><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
     var durT=cs.reduce(function(a,c){return a+c.dur},0);
     h+='<tr class="total"><td class="t">TOTAL</td><td class="t">-</td><td>'+fInt(r.dias)+'</td><td>'+fInt(tot.sess)+'</td><td>'+fInt(r.cx)+'</td><td>'+fDec(r.mediaColabDia)+'</td><td>'+fDec(r.cxHora)+'</td><td>'+fDur(durT)+'</td><td>-</td><td>'+(r.cx?'100,00%':'-')+'</td></tr></tbody></table></div>';
     if(semBip.length)h+='<p class="nota">Sem bipagem: está na lista do Suel, mas não tem nenhuma caixa bipada no período (nome não aparece na aba Sessoes_Diarias).</p>';
     h+='<p class="nota">Linha TOTAL: dias com operação no período; média = caixas ÷ soma dos dias trabalhados de cada colaborador.</p>';}
   h+='</section>';
-  if(estado.dados.unif.length)h+='<div class="aviso"><b>Nomes unificados</b>'+estado.dados.unif.map(function(u){return esc(u[0])+' foi somado a '+esc(u[1])}).join('; ')+'. Confira se são a mesma pessoa.</div>';
   return h;
 }
 function painelGestores(lst,r){
