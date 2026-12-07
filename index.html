@@ -172,22 +172,20 @@ tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:70
 <main>
   <div class="cab">
     <div>
-      <h1 id="titulo">Painel da embalagem</h1>
+      <h1 id="titulo">PAINEL DA EMBALAGEM</h1>
       <p id="frase">Caixas bipadas por dia e por colaborador, lidas ao vivo da planilha de bipagens.</p>
     </div>
     <div class="acoes">
       <button class="btn btn-sec" id="btnLimpar" type="button">Limpar filtros</button>
-      <button class="btn btn-dest" id="btnExportar" type="button" disabled>Exportar relatório (CSV)</button>
     </div>
   </div>
 
   <section class="painel" aria-label="Filtros">
     <div class="filtros">
-      <div class="campo"><label for="fMes">Mês</label><select id="fMes"></select></div>
+      <div class="campo"><label for="fGestor">Gestor</label><select id="fGestor"><option value="">Todos os gestores</option><option value="Suel">SUEL</option><option value="Alan">ALAN</option></select></div>
+      <div class="campo"><label for="fColab">Colaborador</label><select id="fColab"></select></div>
       <div class="campo" id="cDe"><label for="fDe">De</label><input type="date" id="fDe"><div class="msg">Informe uma data inicial menor que a final.</div></div>
       <div class="campo"><label for="fAte">Até</label><input type="date" id="fAte"></div>
-      <div class="campo"><label for="fGestor">Gestor</label><select id="fGestor"><option value="">Todos os gestores</option><option value="Suel">Suel - diurno/tarde</option><option value="Alan">Alan - noturno</option></select></div>
-      <div class="campo"><label for="fColab">Colaborador</label><select id="fColab"></select></div>
     </div>
   </section>
 
@@ -306,27 +304,24 @@ function periodo(){
 }
 function filtrar(lst,p,ignorarColab){return lst.filter(function(s){return (!p.de||s.iso>=p.de)&&(!p.ate||s.iso<=p.ate)&&(!p.gestor||s.gestor===p.gestor)&&(ignorarColab||!p.colab||s.colab===p.colab)});}
 function preencherFiltros(){
-  var d=estado.dados,meses={},colabs={};
-  d.sessoes.forEach(function(s){meses[s.iso.slice(0,7)]=1;colabs[s.colab]=1});
-  var ms=Object.keys(meses).sort().reverse();
-  var fm=$('#fMes'),atual=fm.value;
-  fm.innerHTML='<option value="">Todo o período</option>'+ms.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>'}).join('')+'<option value="pers">Período personalizado</option>';
-  if(estado.primeira){estado.primeira=false;fm.value=ms[0]||'';aplicarMes();}else fm.value=atual;
+  var d=estado.dados,colabs={};
+  d.sessoes.forEach(function(s){colabs[s.colab]=1});
+  if(estado.primeira){estado.primeira=false;periodoPadrao();}
   estado.colabs=Object.keys(colabs);preencherColab();
 }
 function preencherColab(){
   var fc=$('#fColab'),ac=fc.value,g=$('#fGestor').value;
-  var cs=(estado.colabs||[]).filter(function(c){return !g||gestorDe(c)===g}).sort();
+  var base=(estado.colabs||[]).slice();EQUIPE_SUEL.forEach(function(n){if(base.indexOf(n)<0)base.push(n)});
+  var cs=base.filter(function(c){return !g||gestorDe(c)===g}).sort();
   fc.innerHTML='<option value="">Todos os colaboradores</option>'+cs.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
   fc.value=cs.indexOf(ac)>=0?ac:'';
 }
 $('#fGestor').addEventListener('change',function(){preencherColab();estado.pag={};render()});
-function aplicarMes(){var m=$('#fMes').value;if(!m||m==='pers'){if(!m){$('#fDe').value='';$('#fAte').value='';}return;}
-  var y=+m.slice(0,4),mo=+m.slice(5,7);var ult=new Date(y,mo,0).getDate();$('#fDe').value=m+'-01';$('#fAte').value=m+'-'+pad(ult);}
-$('#fMes').addEventListener('change',function(){aplicarMes();estado.pag={};render()});
-['#fDe','#fAte'].forEach(function(s){$(s).addEventListener('change',function(){$('#fMes').value='pers';estado.pag={};render()})});
+function hojeIso(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function periodoPadrao(){var h=hojeIso();$('#fDe').value=h.slice(0,8)+'01';$('#fAte').value=h;}
+['#fDe','#fAte'].forEach(function(s){$(s).addEventListener('change',function(){estado.pag={};render()})});
 $('#fColab').addEventListener('change',function(){estado.pag={};render()});
-$('#btnLimpar').addEventListener('click',function(){$('#fMes').value='';$('#fGestor').value='';preencherColab();$('#fDe').value='';$('#fAte').value='';$('#fColab').value='';estado.pag={};estado.segCruz='todas';render();toast('Filtros limpos.')});
+$('#btnLimpar').addEventListener('click',function(){$('#fGestor').value='';preencherColab();periodoPadrao();$('#fColab').value='';estado.pag={};estado.segCruz='todas';render();toast('Filtros limpos.')});
 $$('.aba').forEach(function(a){a.addEventListener('click',function(){estado.aba=a.getAttribute('data-aba');$$('.aba').forEach(function(x){x.setAttribute('aria-selected',x===a?'true':'false')});render()})});
 
 /* ---------- cálculos ---------- */
@@ -411,18 +406,28 @@ function telaGeral(lst,lstAnt,rotAnt){
   var tot={dias:r.dias,sess:0,cx:0,dur:0,cxDur:0};cs.forEach(function(c){tot.sess+=c.sess;tot.cx+=c.cx});
   h+='<section class="painel"><h2>Produtividade por colaborador</h2><p class="sub">Média por dia = caixas ÷ dias trabalhados. Caixas por hora = caixas ÷ horas entre a 1ª e a última bipagem de cada sessão.</p>';
   var csG=cs.slice().sort(function(a,b){return a.gestor===b.gestor?b.cx-a.cx:(a.gestor==='Suel'?-1:1)});
-  if(!cs.length)h+=vazio('Nenhum dado no período. Mude o período ou limpe os filtros.');
+  var pf=periodo(),comDado={};cs.forEach(function(c){if(c.cx>0)comDado[c.colab]=1});
+  var semBip=(pf.gestor==='Alan')?[]:EQUIPE_SUEL.filter(function(n){return !comDado[n]&&(!pf.colab||pf.colab===n)});
+  var lastSuel=-1;csG.forEach(function(c,i){if(c.gestor==='Suel')lastSuel=i});
+  csG=csG.filter(function(c){return semBip.indexOf(c.colab)<0});
+  if(!cs.length&&!semBip.length)h+=vazio('Nenhum dado no período. Mude o período ou limpe os filtros.');
+  else if(!cs.length)h+='<div class="aviso at"><b>Sem bipagem registrada</b>'+esc(semBip.join(', '))+' não tem nenhuma caixa bipada no período escolhido.</div>';
   else{h+='<div class="tab-wrap"><table><thead><tr><th>Gestor</th><th>Colaborador</th><th>Dias trabalhados</th><th>Sessões</th><th>Caixas</th><th>Média por dia</th><th>Caixas por hora</th><th>Tempo bipando</th><th>Melhor dia</th><th>% do total</th></tr></thead><tbody>';
-    csG.forEach(function(c){h+='<tr><td class="t">'+c.gestor+' ('+GESTORES[c.gestor]+')</td><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
+    var linhasP=[];csG.forEach(function(c){linhasP.push(c)});
+    var pos=0;linhasP.forEach(function(c,i){if(c.gestor==='Suel')pos=i+1});
+    Array.prototype.splice.apply(linhasP,[pos,0].concat(semBip.map(function(n){return {colab:n,gestor:'Suel',vazio:true}})));
+    linhasP.forEach(function(c){if(c.vazio){h+='<tr><td class="t">Suel ('+GESTORES.Suel+')</td><td class="t">'+esc(c.colab)+'</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="etq at">Sem bipagem</span></td><td>-</td></tr>';return;}
+      h+='<tr><td class="t">'+c.gestor+' ('+GESTORES[c.gestor]+')</td><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
     var durT=cs.reduce(function(a,c){return a+c.dur},0);
     h+='<tr class="total"><td class="t">TOTAL</td><td class="t">-</td><td>'+fInt(r.dias)+'</td><td>'+fInt(tot.sess)+'</td><td>'+fInt(r.cx)+'</td><td>'+fDec(r.mediaColabDia)+'</td><td>'+fDec(r.cxHora)+'</td><td>'+fDur(durT)+'</td><td>-</td><td>'+(r.cx?'100,00%':'-')+'</td></tr></tbody></table></div>';
+    if(semBip.length)h+='<p class="nota">Sem bipagem: está na lista do Suel, mas não tem nenhuma caixa bipada no período (nome não aparece na aba Sessoes_Diarias).</p>';
     h+='<p class="nota">Linha TOTAL: dias com operação no período; média = caixas ÷ soma dos dias trabalhados de cada colaborador.</p>';}
   h+='</section>';
   if(estado.dados.unif.length)h+='<div class="aviso"><b>Nomes unificados</b>'+estado.dados.unif.map(function(u){return esc(u[0])+' foi somado a '+esc(u[1])}).join('; ')+'. Confira se são a mesma pessoa.</div>';
   return h;
 }
 function painelGestores(lst,r){
-  var h='<section class="painel"><h2>Produtividade por gestor</h2><p class="sub">Suel: equipe diurno/tarde (lista enviada pelo Suel). Alan: noturno (todos que não estão na lista do Suel).</p>';
+  var h='<section class="painel"><h2>Produtividade por gestor</h2><p class="sub">Suel: diurno/tarde (lista enviada pelo Suel, 9 colaboradores). Alan: noturno (todos que não estão na lista do Suel). Colaboradores = quantos biparam no período.</p>';
   if(!lst.length)return h+vazio('Nenhum dado no período. Mude o período ou limpe os filtros.')+'</section>';
   h+='<div class="tab-wrap"><table><thead><tr><th>Gestor</th><th>Turno</th><th>Colaboradores</th><th>Dias com operação</th><th>Sessões</th><th>Caixas</th><th>Média por colaborador/dia</th><th>Caixas por hora</th><th>% do total</th></tr></thead><tbody>';
   ['Suel','Alan'].forEach(function(g){var l=lst.filter(function(s){return s.gestor===g});if(!l.length)return;var x=resumo(l);
@@ -490,14 +495,16 @@ var TITULOS={geral:['Painel da embalagem','Caixas bipadas por dia e por colabora
   cruz:['Sessões x Bipagens','Conferência entre os logins no coletor e as caixas bipadas em cada um.']};
 function render(){
   var d=estado.dados;if(!d)return;
-  $('#titulo').textContent=TITULOS[estado.aba][0];$('#frase').textContent=TITULOS[estado.aba][1];
+  $('#titulo').textContent=TITULOS[estado.aba][0].toUpperCase();$('#frase').textContent=TITULOS[estado.aba][1];
   var p=periodo();
   var cDe=$('#cDe');var invalido=p.de&&p.ate&&p.de>p.ate;cDe.classList.toggle('erro',!!invalido);
   if(invalido){$('#conteudo').innerHTML=vazio('O período está invertido: a data inicial é maior que a final. Ajuste as datas ou limpe os filtros.');return;}
   var lst=filtrar(d.sessoes,p);
   var lstAnt=null,rotAnt='';
-  if(p.de&&p.ate){var mes=$('#fMes').value;var len=difDias(p.de,p.ate)+1;var aDe,aAte;
-    if(mes&&mes!=='pers'){var py=+mes.slice(0,4),pm=+mes.slice(5,7)-1;if(pm===0){pm=12;py--}var ym=py+'-'+pad(pm);aDe=ym+'-01';aAte=ym+'-'+pad(new Date(py,pm,0).getDate());rotAnt=nomeMes(ym);}
+  if(p.de&&p.ate){var len=difDias(p.de,p.ate)+1;var aDe,aAte;
+    if(p.de.slice(8)==='01'&&p.de.slice(0,7)===p.ate.slice(0,7)){var py=+p.de.slice(0,4),pm=+p.de.slice(5,7)-1;if(pm===0){pm=12;py--}var ym=py+'-'+pad(pm);var ultAnt=new Date(py,pm,0).getDate();
+      var ultAtu=new Date(+p.ate.slice(0,4),+p.ate.slice(5,7),0).getDate();var diaFim=+p.ate.slice(8)===ultAtu?ultAnt:Math.min(+p.ate.slice(8),ultAnt);
+      aDe=ym+'-01';aAte=ym+'-'+pad(diaFim);rotAnt=diaFim===ultAnt?nomeMes(ym):'01 a '+pad(diaFim)+'/'+ym.slice(5,7)+'/'+ym.slice(0,4);}
     else{aAte=addDias(p.de,-1);aDe=addDias(aAte,-(len-1));rotAnt=isoParaBr(aDe)+' a '+isoParaBr(aAte);}
     var temDado=d.sessoes.some(function(s){return s.iso<p.de});
     lstAnt=temDado?filtrar(d.sessoes,{de:aDe,ate:aAte,colab:p.colab,gestor:p.gestor}):null;}
@@ -505,7 +512,6 @@ function render(){
   $('#conteudo').innerHTML=h;
   var cont=d.sessoes.filter(function(s){return s.sit==='div'}).length+d.orfas.length;
   var pil=$('#pilula');pil.hidden=!cont;pil.textContent=cont;
-  $('#btnExportar').disabled=false;
 }
 $('#conteudo').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -515,7 +521,7 @@ $('#conteudo').addEventListener('click',function(e){
 });
 
 /* ---------- exportar ---------- */
-$('#btnExportar').addEventListener('click',function(){
+if($('#btnExportar'))$('#btnExportar').addEventListener('click',function(){
   var p=periodo(),lst=filtrar(estado.dados.sessoes,p),linhas;
   function c(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
   if(estado.aba==='cruz'){linhas=[['Data','Gestor','Colaborador','Sessão','Caixas na sessão','Bipagens','Diferença','1ª bipagem','Última bipagem','Duração (min)','Caixas repetidas','Situação']];
