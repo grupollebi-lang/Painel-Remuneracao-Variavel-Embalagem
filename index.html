@@ -152,7 +152,7 @@ tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:70
   <div class="topo-in">
     <div class="logo-slot" id="logoSlot"><div class="logo-vazio">Logo</div></div>
     <div class="div-v"></div>
-    <div class="sistema"><b>Remuneração Variável - Embalagem</b><span>Produtividade por bipagem de caixas</span></div>
+    <div class="sistema"><b>Remuneração Variável - Embalagem</b><span>Produtividade por Bipagem de Caixas</span></div>
     <div class="topo-dir">
       <div class="base" id="base" aria-live="polite"><span class="ponto" id="ponto"></span><span id="baseTxt">Carregando a base...</span></div>
       <div class="seg" role="group" aria-label="Tema">
@@ -174,7 +174,7 @@ tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:70
   <div class="cab">
     <div>
       <h1 id="titulo">PAINEL DA EMBALAGEM</h1>
-      <p id="frase">Caixas bipadas por dia e por colaborador, lidas ao vivo da planilha de bipagens.</p>
+      <p id="frase" hidden></p>
     </div>
     <div class="acoes">
       <button class="btn btn-sec" id="btnLimpar" type="button">Limpar filtros</button>
@@ -572,14 +572,14 @@ function telaResumo(base,mes){
 }
 
 /* ---------- render ---------- */
-var TITULOS={geral:['Painel da embalagem','Caixas bipadas por dia e por colaborador, lidas ao vivo da planilha de bipagens.'],
+var TITULOS={geral:['Painel da embalagem',''],
   resumo:['Resumo mensal','Produtividade do mês escolhido: totais, médias, colaborador mais produtivo, semanas e hora a hora.'],
   colab:['Colaboradores por dia','Quanto cada colaborador bipou em cada dia do período.'],
   cruz:['Sessões x Bipagens','Conferência entre os logins no coletor e as caixas bipadas em cada um.']};
 function render(){
   var d=estado.dados;if(!d)return;
   var ehResumo=estado.aba==='resumo';$('#cMes').hidden=!ehResumo;$('#cDe').hidden=ehResumo;$('#cAte').hidden=ehResumo;
-  $('#titulo').textContent=TITULOS[estado.aba][0].toUpperCase();$('#frase').textContent=TITULOS[estado.aba][1];
+  $('#titulo').textContent=TITULOS[estado.aba][0].toUpperCase();$('#frase').textContent=TITULOS[estado.aba][1];$('#frase').hidden=!TITULOS[estado.aba][1];
   var p=periodo();
   if(ehResumo){$('#conteudo').innerHTML=telaResumo(filtrar(d.sessoes,{gestor:p.gestor,colab:p.colab}),$('#fMes').value);atualizarPilula();return;}
   var cDe=$('#cDe');var invalido=p.de&&p.ate&&p.de>p.ate;cDe.classList.toggle('erro',!!invalido);
