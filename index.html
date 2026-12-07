@@ -186,6 +186,7 @@ tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:70
       <div class="campo"><label for="fMes">Mês</label><select id="fMes"></select></div>
       <div class="campo" id="cDe"><label for="fDe">De</label><input type="date" id="fDe"><div class="msg">Informe uma data inicial menor que a final.</div></div>
       <div class="campo"><label for="fAte">Até</label><input type="date" id="fAte"></div>
+      <div class="campo"><label for="fGestor">Gestor</label><select id="fGestor"><option value="">Todos os gestores</option><option value="Suel">Suel - diurno/tarde</option><option value="Alan">Alan - noturno</option></select></div>
       <div class="campo"><label for="fColab">Colaborador</label><select id="fColab"></select></div>
     </div>
   </section>
@@ -199,6 +200,11 @@ tr.total td{background:var(--amarelo)!important;color:var(--navy);font-weight:70
 'use strict';
 var SHEET_ID='1udGotT6BikEPUYsETFlJuUspCKgW-SzCdfA_12Soc3k';
 var RECARGA_MIN=5;
+/* Equipe do Suel (diurno/tarde), conforme e-mail do Suel. Quem não estiver nesta lista fica com o Alan (noturno). */
+var EQUIPE_SUEL=['RAINARA FREITAS AVELINO RODRIGUES','IAGO SALVADOR DOS SANTOS CIODARO','GABRIEL RODRIGUES SOBRINHO','MARIANE SOUZA MACHADO','ARTHUR WENDEL SIMOES DE SANTANA','THOR MATHEUS GARCIA PAVAO BARBOSA DA SILVA','PHILLIPE PRADO CASIMIRO','TAIANE LIMA OLIVEIRA','THAIANE CRISTINA DA SILVA SOUSA'];
+var GESTORES={Suel:'Diurno/Tarde',Alan:'Noturno'};
+function semAcento(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function gestorDe(nome){var n=semAcento(nome);return EQUIPE_SUEL.some(function(s){s=semAcento(s);return s===n||s.indexOf(n+' ')===0})?'Suel':'Alan'}
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 
@@ -270,12 +276,13 @@ function codigo(c){var s=String(c).trim();var t=s.replace(/^0+/,'');return t||s}
 function montar(S,B){
   /* unificação de nomes: nome curto que é início de um nome mais completo */
   var nomes={};S.forEach(function(r){var n=limparNome(r.Colaborador);if(n)nomes[n]=1});
-  var lista=Object.keys(nomes),canon={},unif=[];
+  var lista=Object.keys(nomes).concat(EQUIPE_SUEL.filter(function(n){return !nomes[n]})),canon={},unif=[];
   lista.forEach(function(n){var alvo=n;lista.forEach(function(o){if(o.indexOf(n+' ')===0&&o.length>alvo.length)alvo=o});canon[n]=alvo;if(alvo!==n)unif.push([n,alvo]);});
   var sess={},ordem=[];
   S.forEach(function(r){var id=String(r.ID_Sessao||'').trim();if(!id)return;var iso=dataIso(r.Data)||dataIso(r.Data_Limpa);if(!iso)return;
     var n=limparNome(r.Colaborador);
-    sess[id]={id:id,iso:iso,colab:canon[n]||n||'(sem nome)',total:Number(String(r.Total_Caixas).replace(/\./g,'').replace(',','.'))||0,bips:[],codes:{},rep:0};ordem.push(id);});
+    var cn=canon[n]||n||'(sem nome)';
+    sess[id]={id:id,iso:iso,colab:cn,gestor:gestorDe(cn),total:Number(String(r.Total_Caixas).replace(/\./g,'').replace(',','.'))||0,bips:[],codes:{},rep:0};ordem.push(id);});
   var orfas=[];
   B.forEach(function(r){var bruto=String(r.ID_Sessao||'').trim();var id=bruto.split(':')[0].trim();var s=sess[id];
     var cod=codigo(r.Codigo_Caixa);var min=minutos(r.Hora);
@@ -295,9 +302,9 @@ function fHora(min){if(min==null)return '-';min=Math.round(min)%1440;return pad(
 var estado={dados:null,aba:'geral',pag:{},segCruz:'todas'};
 function periodo(){
   var de=$('#fDe').value,ate=$('#fAte').value;
-  return {de:de||null,ate:ate||null,colab:$('#fColab').value||''};
+  return {de:de||null,ate:ate||null,colab:$('#fColab').value||'',gestor:$('#fGestor').value||''};
 }
-function filtrar(lst,p,ignorarColab){return lst.filter(function(s){return (!p.de||s.iso>=p.de)&&(!p.ate||s.iso<=p.ate)&&(ignorarColab||!p.colab||s.colab===p.colab)});}
+function filtrar(lst,p,ignorarColab){return lst.filter(function(s){return (!p.de||s.iso>=p.de)&&(!p.ate||s.iso<=p.ate)&&(!p.gestor||s.gestor===p.gestor)&&(ignorarColab||!p.colab||s.colab===p.colab)});}
 function preencherFiltros(){
   var d=estado.dados,meses={},colabs={};
   d.sessoes.forEach(function(s){meses[s.iso.slice(0,7)]=1;colabs[s.colab]=1});
@@ -305,16 +312,21 @@ function preencherFiltros(){
   var fm=$('#fMes'),atual=fm.value;
   fm.innerHTML='<option value="">Todo o período</option>'+ms.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>'}).join('')+'<option value="pers">Período personalizado</option>';
   if(estado.primeira){estado.primeira=false;fm.value=ms[0]||'';aplicarMes();}else fm.value=atual;
-  var fc=$('#fColab'),ac=fc.value;
-  fc.innerHTML='<option value="">Todos os colaboradores</option>'+Object.keys(colabs).sort().map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
-  fc.value=ac;
+  estado.colabs=Object.keys(colabs);preencherColab();
 }
+function preencherColab(){
+  var fc=$('#fColab'),ac=fc.value,g=$('#fGestor').value;
+  var cs=(estado.colabs||[]).filter(function(c){return !g||gestorDe(c)===g}).sort();
+  fc.innerHTML='<option value="">Todos os colaboradores</option>'+cs.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+  fc.value=cs.indexOf(ac)>=0?ac:'';
+}
+$('#fGestor').addEventListener('change',function(){preencherColab();estado.pag={};render()});
 function aplicarMes(){var m=$('#fMes').value;if(!m||m==='pers'){if(!m){$('#fDe').value='';$('#fAte').value='';}return;}
   var y=+m.slice(0,4),mo=+m.slice(5,7);var ult=new Date(y,mo,0).getDate();$('#fDe').value=m+'-01';$('#fAte').value=m+'-'+pad(ult);}
 $('#fMes').addEventListener('change',function(){aplicarMes();estado.pag={};render()});
 ['#fDe','#fAte'].forEach(function(s){$(s).addEventListener('change',function(){$('#fMes').value='pers';estado.pag={};render()})});
 $('#fColab').addEventListener('change',function(){estado.pag={};render()});
-$('#btnLimpar').addEventListener('click',function(){$('#fMes').value='';$('#fDe').value='';$('#fAte').value='';$('#fColab').value='';estado.pag={};estado.segCruz='todas';render();toast('Filtros limpos.')});
+$('#btnLimpar').addEventListener('click',function(){$('#fMes').value='';$('#fGestor').value='';preencherColab();$('#fDe').value='';$('#fAte').value='';$('#fColab').value='';estado.pag={};estado.segCruz='todas';render();toast('Filtros limpos.')});
 $$('.aba').forEach(function(a){a.addEventListener('click',function(){estado.aba=a.getAttribute('data-aba');$$('.aba').forEach(function(x){x.setAttribute('aria-selected',x===a?'true':'false')});render()})});
 
 /* ---------- cálculos ---------- */
@@ -327,7 +339,7 @@ function resumo(lst){
 function porColab(lst){
   var m={};lst.forEach(function(s){var c=m[s.colab]||(m[s.colab]={colab:s.colab,dias:{},sess:0,cx:0,dur:0,cxDur:0});c.sess++;c.cx+=s.n;if(s.n>0)c.dias[s.iso]=(c.dias[s.iso]||0)+s.n;if(s.dur>0){c.dur+=s.dur;c.cxDur+=s.n}});
   return Object.keys(m).map(function(k){var c=m[k],ds=Object.keys(c.dias);var melhor=null;ds.forEach(function(d){if(!melhor||c.dias[d]>c.dias[melhor])melhor=d});
-    return {colab:c.colab,dias:ds.length,sess:c.sess,cx:c.cx,media:ds.length?c.cx/ds.length:0,cxHora:c.dur?c.cxDur/(c.dur/60):0,melhor:melhor,melhorQ:melhor?c.dias[melhor]:0,dur:c.dur}}).sort(function(a,b){return b.cx-a.cx});
+    return {colab:c.colab,gestor:gestorDe(c.colab),dias:ds.length,sess:c.sess,cx:c.cx,media:ds.length?c.cx/ds.length:0,cxHora:c.dur?c.cxDur/(c.dur/60):0,melhor:melhor,melhorQ:melhor?c.dias[melhor]:0,dur:c.dur}}).sort(function(a,b){return b.cx-a.cx});
 }
 function porDia(lst){var m={};lst.forEach(function(s){var d=m[s.iso]||(m[s.iso]={iso:s.iso,cx:0,c:{}});d.cx+=s.n;if(s.n>0)d.c[s.colab]=(d.c[s.colab]||0)+s.n});
   return Object.keys(m).sort().map(function(k){return m[k]});}
@@ -395,25 +407,37 @@ function telaGeral(lst,lstAnt,rotAnt){
   var h='<div class="kpis">'+k.map(function(x){return '<div class="kpi"><div class="r">'+x[0]+'</div><div class="v">'+x[1]+'</div>'+x[2]+'</div>'}).join('')+'</div>';
   h+='<div class="grid2"><section class="painel"><h2>Caixas por dia</h2><p class="sub">Total bipado em cada dia do período.</p>'+graficoDias(dias)+'</section>';
   h+='<section class="painel"><h2>Ranking de colaboradores</h2><p class="sub">Caixas bipadas no período.</p>'+ranking(cs)+'</section></div>';
+  h+=painelGestores(lst,r);
   var tot={dias:r.dias,sess:0,cx:0,dur:0,cxDur:0};cs.forEach(function(c){tot.sess+=c.sess;tot.cx+=c.cx});
   h+='<section class="painel"><h2>Produtividade por colaborador</h2><p class="sub">Média por dia = caixas ÷ dias trabalhados. Caixas por hora = caixas ÷ horas entre a 1ª e a última bipagem de cada sessão.</p>';
+  var csG=cs.slice().sort(function(a,b){return a.gestor===b.gestor?b.cx-a.cx:(a.gestor==='Suel'?-1:1)});
   if(!cs.length)h+=vazio('Nenhum dado no período. Mude o período ou limpe os filtros.');
-  else{h+='<div class="tab-wrap"><table><thead><tr><th>Colaborador</th><th>Dias trabalhados</th><th>Sessões</th><th>Caixas</th><th>Média por dia</th><th>Caixas por hora</th><th>Tempo bipando</th><th>Melhor dia</th><th>% do total</th></tr></thead><tbody>';
-    cs.forEach(function(c){h+='<tr><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
+  else{h+='<div class="tab-wrap"><table><thead><tr><th>Gestor</th><th>Colaborador</th><th>Dias trabalhados</th><th>Sessões</th><th>Caixas</th><th>Média por dia</th><th>Caixas por hora</th><th>Tempo bipando</th><th>Melhor dia</th><th>% do total</th></tr></thead><tbody>';
+    csG.forEach(function(c){h+='<tr><td class="t">'+c.gestor+' ('+GESTORES[c.gestor]+')</td><td class="t">'+esc(c.colab)+'</td><td>'+fInt(c.dias)+'</td><td>'+fInt(c.sess)+'</td><td>'+fInt(c.cx)+'</td><td>'+fDec(c.media)+'</td><td>'+fDec(c.cxHora)+'</td><td>'+fDur(c.dur)+'</td><td>'+(c.melhor?isoParaBr(c.melhor)+' ('+fInt(c.melhorQ)+')':'-')+'</td><td>'+fPct(r.cx?c.cx/r.cx*100:0)+'</td></tr>'});
     var durT=cs.reduce(function(a,c){return a+c.dur},0);
-    h+='<tr class="total"><td class="t">TOTAL</td><td>'+fInt(r.dias)+'</td><td>'+fInt(tot.sess)+'</td><td>'+fInt(r.cx)+'</td><td>'+fDec(r.mediaColabDia)+'</td><td>'+fDec(r.cxHora)+'</td><td>'+fDur(durT)+'</td><td>-</td><td>'+(r.cx?'100,00%':'-')+'</td></tr></tbody></table></div>';
+    h+='<tr class="total"><td class="t">TOTAL</td><td class="t">-</td><td>'+fInt(r.dias)+'</td><td>'+fInt(tot.sess)+'</td><td>'+fInt(r.cx)+'</td><td>'+fDec(r.mediaColabDia)+'</td><td>'+fDec(r.cxHora)+'</td><td>'+fDur(durT)+'</td><td>-</td><td>'+(r.cx?'100,00%':'-')+'</td></tr></tbody></table></div>';
     h+='<p class="nota">Linha TOTAL: dias com operação no período; média = caixas ÷ soma dos dias trabalhados de cada colaborador.</p>';}
   h+='</section>';
   if(estado.dados.unif.length)h+='<div class="aviso"><b>Nomes unificados</b>'+estado.dados.unif.map(function(u){return esc(u[0])+' foi somado a '+esc(u[1])}).join('; ')+'. Confira se são a mesma pessoa.</div>';
   return h;
 }
+function painelGestores(lst,r){
+  var h='<section class="painel"><h2>Produtividade por gestor</h2><p class="sub">Suel: equipe diurno/tarde (lista enviada pelo Suel). Alan: noturno (todos que não estão na lista do Suel).</p>';
+  if(!lst.length)return h+vazio('Nenhum dado no período. Mude o período ou limpe os filtros.')+'</section>';
+  h+='<div class="tab-wrap"><table><thead><tr><th>Gestor</th><th>Turno</th><th>Colaboradores</th><th>Dias com operação</th><th>Sessões</th><th>Caixas</th><th>Média por colaborador/dia</th><th>Caixas por hora</th><th>% do total</th></tr></thead><tbody>';
+  ['Suel','Alan'].forEach(function(g){var l=lst.filter(function(s){return s.gestor===g});if(!l.length)return;var x=resumo(l);
+    h+='<tr><td class="t">'+g+'</td><td class="t">'+GESTORES[g]+'</td><td>'+fInt(x.colabs)+'</td><td>'+fInt(x.dias)+'</td><td>'+fInt(x.sessoes)+'</td><td>'+fInt(x.cx)+'</td><td>'+fDec(x.mediaColabDia)+'</td><td>'+fDec(x.cxHora)+'</td><td>'+fPct(r.cx?x.cx/r.cx*100:0)+'</td></tr>'});
+  h+='<tr class="total"><td class="t">TOTAL</td><td class="t">-</td><td>'+fInt(r.colabs)+'</td><td>'+fInt(r.dias)+'</td><td>'+fInt(r.sessoes)+'</td><td>'+fInt(r.cx)+'</td><td>'+fDec(r.mediaColabDia)+'</td><td>'+fDec(r.cxHora)+'</td><td>'+(r.cx?'100,00%':'-')+'</td></tr></tbody></table></div></section>';
+  return h;
+}
 function telaColab(lst){
-  var dias=porDia(lst).filter(function(d){return d.cx>0}).reverse(),cs=porColab(lst).filter(function(c){return c.cx>0});
+  var dias=porDia(lst).filter(function(d){return d.cx>0}).reverse(),cs=porColab(lst).filter(function(c){return c.cx>0}).sort(function(a,b){return a.gestor===b.gestor?b.cx-a.cx:(a.gestor==='Suel'?-1:1)});
   var h='<section class="painel"><h2>Caixas por dia e colaborador</h2><p class="sub">Cada célula mostra as caixas bipadas pelo colaborador no dia. Cor mais forte = mais caixas.</p>';
   if(!dias.length)return h+vazio('Nenhuma bipagem no período. Mude o período ou limpe os filtros.')+'</section>';
   var max=0;dias.forEach(function(d){cs.forEach(function(c){max=Math.max(max,d.c[c.colab]||0)})});
   var pg=paginar('colab',dias,15);
-  h+='<div class="tab-wrap"><table><thead><tr><th>Data</th>'+cs.map(function(c){return '<th title="'+esc(c.colab)+'">'+esc(c.colab.split(' ').slice(0,2).join(' '))+'</th>'}).join('')+'<th>Total do dia</th><th>Colaboradores</th><th>Média</th></tr></thead><tbody>';
+  var grp=['Suel','Alan'].map(function(g){return [g,cs.filter(function(c){return c.gestor===g}).length]}).filter(function(x){return x[1]});
+  h+='<div class="tab-wrap"><table><thead><tr><th></th>'+grp.map(function(x){return '<th colspan="'+x[1]+'">'+x[0]+' - '+GESTORES[x[0]].toLowerCase()+'</th>'}).join('')+'<th colspan="3"></th></tr><tr><th>Data</th>'+cs.map(function(c){return '<th title="'+esc(c.colab)+'">'+esc(c.colab.split(' ').slice(0,2).join(' '))+'</th>'}).join('')+'<th>Total do dia</th><th>Colaboradores</th><th>Média</th></tr></thead><tbody>';
   pg.itens.forEach(function(d){var n=Object.keys(d.c).length;h+='<tr><td>'+isoParaBr(d.iso)+'</td>'+cs.map(function(c){var v=d.c[c.colab]||0;var a=v?(0.12+0.55*v/max):0;
       return '<td>'+(v?'<span class="calor" style="background:rgba(0,124,196,'+a.toFixed(2)+')">'+fInt(v)+'</span>':'-')+'</td>'}).join('')+'<td><b>'+fInt(d.cx)+'</b></td><td>'+fInt(n)+'</td><td>'+fDec(n?d.cx/n:0)+'</td></tr>'});
   var tot=dias.reduce(function(a,d){return a+d.cx},0),nd=cs.reduce(function(a,c){return a+c.dias},0);
@@ -439,10 +463,10 @@ function telaCruz(lst){
   var linhas=lst.filter(function(s){return estado.segCruz==='todas'||s.sit===estado.segCruz}).slice().sort(function(a,b){return a.iso<b.iso?1:a.iso>b.iso?-1:(b.ini||0)-(a.ini||0)});
   if(!linhas.length)h+=vazio('Nenhuma sessão nessa situação no período.');
   else{var pg=paginar('cruz'+estado.segCruz,linhas,20);
-    h+='<div class="tab-wrap"><table><thead><tr><th>Data</th><th>Colaborador</th><th>Sessão</th><th>Caixas na sessão</th><th>Bipagens</th><th>Diferença</th><th>1ª bipagem</th><th>Última bipagem</th><th>Duração</th><th>Caixas por hora</th><th>Repetidas</th><th>Situação</th></tr></thead><tbody>';
-    pg.itens.forEach(function(s){var st=SIT[s.sit];h+='<tr><td>'+isoParaBr(s.iso)+'</td><td class="t">'+esc(s.colab)+'</td><td>'+esc(s.id)+'</td><td>'+fInt(s.total)+'</td><td>'+fInt(s.n)+'</td><td>'+(s.dif?'<span class="'+(s.dif>0?'pos':'neg')+'">'+(s.dif>0?'+':'')+nf.format(s.dif)+'</span>':'-')+'</td><td>'+fHora(s.ini)+'</td><td>'+fHora(s.fim)+'</td><td>'+fDur(s.dur)+'</td><td>'+fDec(s.dur?s.n/(s.dur/60):0)+'</td><td>'+fInt(s.rep)+'</td><td><span class="etq '+st[1]+'">'+st[0]+'</span></td></tr>'});
+    h+='<div class="tab-wrap"><table><thead><tr><th>Data</th><th>Gestor</th><th>Colaborador</th><th>Sessão</th><th>Caixas na sessão</th><th>Bipagens</th><th>Diferença</th><th>1ª bipagem</th><th>Última bipagem</th><th>Duração</th><th>Caixas por hora</th><th>Repetidas</th><th>Situação</th></tr></thead><tbody>';
+    pg.itens.forEach(function(s){var st=SIT[s.sit];h+='<tr><td>'+isoParaBr(s.iso)+'</td><td class="t">'+s.gestor+'</td><td class="t">'+esc(s.colab)+'</td><td>'+esc(s.id)+'</td><td>'+fInt(s.total)+'</td><td>'+fInt(s.n)+'</td><td>'+(s.dif?'<span class="'+(s.dif>0?'pos':'neg')+'">'+(s.dif>0?'+':'')+nf.format(s.dif)+'</span>':'-')+'</td><td>'+fHora(s.ini)+'</td><td>'+fHora(s.fim)+'</td><td>'+fDur(s.dur)+'</td><td>'+fDec(s.dur?s.n/(s.dur/60):0)+'</td><td>'+fInt(s.rep)+'</td><td><span class="etq '+st[1]+'">'+st[0]+'</span></td></tr>'});
     var tT=linhas.reduce(function(a,s){return a+s.total},0),tN=linhas.reduce(function(a,s){return a+s.n},0),tD=linhas.reduce(function(a,s){return a+s.dur},0),tNd=linhas.reduce(function(a,s){return a+(s.dur?s.n:0)},0),tR=linhas.reduce(function(a,s){return a+s.rep},0);
-    h+='<tr class="total"><td>TOTAL</td><td class="t">'+fInt(linhas.length)+' sessões</td><td>-</td><td>'+fInt(tT)+'</td><td>'+fInt(tN)+'</td><td>'+(tN-tT?nf.format(tN-tT):'-')+'</td><td>-</td><td>-</td><td>'+fDur(tD)+'</td><td>'+fDec(tD?tNd/(tD/60):0)+'</td><td>'+fInt(tR)+'</td><td>-</td></tr></tbody></table></div>'+pg.rodape();}
+    h+='<tr class="total"><td>TOTAL</td><td class="t">-</td><td class="t">'+fInt(linhas.length)+' sessões</td><td>-</td><td>'+fInt(tT)+'</td><td>'+fInt(tN)+'</td><td>'+(tN-tT?nf.format(tN-tT):'-')+'</td><td>-</td><td>-</td><td>'+fDur(tD)+'</td><td>'+fDec(tD?tNd/(tD/60):0)+'</td><td>'+fInt(tR)+'</td><td>-</td></tr></tbody></table></div>'+pg.rodape();}
   h+='<p class="nota">Diferença = bipagens − caixas na sessão. Duração = da 1ª à última bipagem (turno da noite que passa da meia-noite é contado corrido). Situação: Confere (bate e sem repetição), Divergente (total diferente), Sem bipagem (login sem caixa), Caixa repetida (mesma caixa bipada 2 ou mais vezes na sessão).</p></section>';
   h+='<section class="painel"><h2>Caixas repetidas no mesmo dia</h2><p class="sub">Mesmo código de caixa bipado mais de uma vez no dia, na mesma sessão ou em sessões diferentes.</p>';
   if(!rep.length)h+='<div class="aviso ok"><b>Nenhuma caixa repetida</b>Não há código bipado mais de uma vez no mesmo dia neste período.</div>';
@@ -476,7 +500,7 @@ function render(){
     if(mes&&mes!=='pers'){var py=+mes.slice(0,4),pm=+mes.slice(5,7)-1;if(pm===0){pm=12;py--}var ym=py+'-'+pad(pm);aDe=ym+'-01';aAte=ym+'-'+pad(new Date(py,pm,0).getDate());rotAnt=nomeMes(ym);}
     else{aAte=addDias(p.de,-1);aDe=addDias(aAte,-(len-1));rotAnt=isoParaBr(aDe)+' a '+isoParaBr(aAte);}
     var temDado=d.sessoes.some(function(s){return s.iso<p.de});
-    lstAnt=temDado?filtrar(d.sessoes,{de:aDe,ate:aAte,colab:p.colab}):null;}
+    lstAnt=temDado?filtrar(d.sessoes,{de:aDe,ate:aAte,colab:p.colab,gestor:p.gestor}):null;}
   var h=estado.aba==='geral'?telaGeral(lst,lstAnt,rotAnt):estado.aba==='colab'?telaColab(lst):telaCruz(lst);
   $('#conteudo').innerHTML=h;
   var cont=d.sessoes.filter(function(s){return s.sit==='div'}).length+d.orfas.length;
@@ -494,12 +518,12 @@ $('#conteudo').addEventListener('click',function(e){
 $('#btnExportar').addEventListener('click',function(){
   var p=periodo(),lst=filtrar(estado.dados.sessoes,p),linhas;
   function c(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-  if(estado.aba==='cruz'){linhas=[['Data','Colaborador','Sessão','Caixas na sessão','Bipagens','Diferença','1ª bipagem','Última bipagem','Duração (min)','Caixas repetidas','Situação']];
-    lst.forEach(function(s){linhas.push([isoParaBr(s.iso),s.colab,s.id,s.total,s.n,s.dif,fHora(s.ini),fHora(s.fim),Math.round(s.dur),s.rep,SIT[s.sit][0]])});}
+  if(estado.aba==='cruz'){linhas=[['Data','Gestor','Colaborador','Sessão','Caixas na sessão','Bipagens','Diferença','1ª bipagem','Última bipagem','Duração (min)','Caixas repetidas','Situação']];
+    lst.forEach(function(s){linhas.push([isoParaBr(s.iso),s.gestor,s.colab,s.id,s.total,s.n,s.dif,fHora(s.ini),fHora(s.fim),Math.round(s.dur),s.rep,SIT[s.sit][0]])});}
   else if(estado.aba==='colab'){var cs=porColab(lst);linhas=[['Data'].concat(cs.map(function(x){return x.colab}),['Total do dia'])];
     porDia(lst).forEach(function(d){linhas.push([isoParaBr(d.iso)].concat(cs.map(function(x){return d.c[x.colab]||0}),[d.cx]))});}
-  else{linhas=[['Colaborador','Dias trabalhados','Sessões','Caixas','Média por dia','Caixas por hora','Melhor dia','Caixas no melhor dia']];
-    porColab(lst).forEach(function(x){linhas.push([x.colab,x.dias,x.sess,x.cx,nf1.format(x.media),nf1.format(x.cxHora),x.melhor?isoParaBr(x.melhor):'',x.melhorQ])});}
+  else{linhas=[['Gestor','Turno','Colaborador','Dias trabalhados','Sessões','Caixas','Média por dia','Caixas por hora','Melhor dia','Caixas no melhor dia']];
+    porColab(lst).forEach(function(x){linhas.push([x.gestor,GESTORES[x.gestor],x.colab,x.dias,x.sess,x.cx,nf1.format(x.media),nf1.format(x.cxHora),x.melhor?isoParaBr(x.melhor):'',x.melhorQ])});}
   var csv='﻿'+linhas.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   var nome={geral:'produtividade_colaboradores',colab:'colaboradores_por_dia',cruz:'sessoes_x_bipagens'}[estado.aba];
